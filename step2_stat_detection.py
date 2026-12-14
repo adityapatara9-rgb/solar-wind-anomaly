@@ -8,15 +8,20 @@ from src.stat_detector import detect, to_intervals
 from src.eda import plot_yearly_rate
 
 df = pd.read_csv("data/processed/omni_hourly_clean.csv", index_col=0, parse_dates=True)
-BASELINES = {"global": (None, True), "rolling_centered": ("27D", True), "rolling_trailing": ("27D", False)}
+CONFIGS = {  # name: (detect kwargs, thresholds)
+    "global": (dict(window=None), [3.0, 3.5, 4.0]),
+    "rolling_centered": (dict(window="27D", center=True), [3.0, 3.5, 4.0]),
+    "rolling_trailing": (dict(window="27D", center=False), [3.0, 3.5, 4.0]),
+    "iqr": (dict(method="iqr"), [1.5, 2.0, 3.0]),   # Tukey fences, global
+}
 
 summary, yearly = [], {}
-for name, (window, center) in BASELINES.items():
-    for k in [3.0, 3.5, 4.0]:
-        res = detect(df, k, window, center)
+for name, (kwargs, thresholds) in CONFIGS.items():
+    for k in thresholds:
+        res = detect(df, k, **kwargs)
         iv = to_intervals(res.anomaly)
         iv.to_csv(f"results/stat_intervals/{name}_k{k}.csv", index=False)
-        summary.append({"baseline": name, "k": k, "flagged_%": round(res.anomaly.mean() * 100, 2),
+        summary.append({"config": name, "k": k, "flagged_%": round(res.anomaly.mean() * 100, 2),
                         "shock_hours": int(res.jump_flag.sum()), "intervals": len(iv),
                         "median_duration_h": iv.duration_h.median()})
         if k == 3.5:

@@ -1,4 +1,4 @@
-baseline,k,flagged_%,shock_hours,intervals,median_duration_h
+config,k,flagged_%,shock_hours,intervals,median_duration_h
 global,3.0,6.52,198,626,6.0
 global,3.5,3.45,152,362,6.0
 global,4.0,2.06,112,230,6.0
@@ -8,3 +8,6 @@ rolling_centered,4.0,2.65,112,261,6.0
 rolling_trailing,3.0,8.0,198,694,6.0
 rolling_trailing,3.5,4.6,152,445,6.0
 rolling_trailing,4.0,2.64,112,260,5.0
+iqr,1.5,8.47,152,790,6.0
+iqr,2.0,3.59,152,382,6.0
+iqr,3.0,1.18,152,136,5.0

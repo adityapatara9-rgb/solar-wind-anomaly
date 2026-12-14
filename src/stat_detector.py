@@ -24,15 +24,26 @@ def robust_z(x, window=None, center=True):
     return (x - med) / (MAD_TO_SIGMA * mad)
 
 
-def detect(df, k=3.5, window="27D", center=True):
+def iqr_score(x):
+    """Tukey-fence score: how many IQRs beyond Q1/Q3 (0 inside the box). Flag at 1.5 (outlier) or 3 (far out)."""
+    q1, q3 = x.quantile([0.25, 0.75])
+    iqr = q3 - q1
+    return ((x - q3).clip(lower=0) + (q1 - x).clip(lower=0)) / iqr
+
+
+def detect(df, k=3.5, window="27D", center=True, method="mad"):
+    """method='mad': robust z (window used). method='iqr': global Tukey fences, k = fence multiplier."""
     t = df[LEVEL_PARAMS].copy()
     t[LOG_PARAMS] = np.log10(t[LOG_PARAMS])
-    z = pd.DataFrame({p: robust_z(t[p], window, center) for p in LEVEL_PARAMS})
+    if method == "iqr":
+        z = pd.DataFrame({p: iqr_score(t[p]) for p in LEVEL_PARAMS})
+    else:
+        z = pd.DataFrame({p: robust_z(t[p], window, center) for p in LEVEL_PARAMS})
     zj = pd.DataFrame({p: robust_z(t[p].diff()) for p in JUMP_PARAMS})  # hourly change has no solar-cycle drift
     out = pd.DataFrame({
         "level_flag": (z.abs() > k).any(axis=1),
         # "any one param jumps" flagged 12-16 % of hours: hourly Np/B noise is heavy-tailed
-        "jump_flag": (zj > k).all(axis=1),
+        "jump_flag": (zj > (k if method == "mad" else 3.5)).all(axis=1),  # IQR runs keep the MAD shock rule, so only the level method differs
     })
     out["anomaly"] = out.level_flag | out.jump_flag
     return out.join(z.add_prefix("z_"))
@@ -63,4 +74,5 @@ if __name__ == "__main__":
     assert detect(df).jump_flag.sum() == 1
     flag = pd.Series([1, 1, 0, 0, 1, 1, 0, 0, 0, 1], index=idx[:10]).astype(bool)
     assert to_intervals(flag).duration_h.tolist() == [6]                 # 2 h gap bridged, lone hour dropped
+    assert iqr_score(pd.Series([0, 1, 2, 3, 4, 10.0])).round(2).tolist() == [0.5, 0.1, 0, 0, 0.1, 2.5]  # Q1=1.25, Q3=3.75, IQR=2.5
     print("self-check ok")
