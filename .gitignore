@@ -2,4 +2,4 @@ data/raw/*
 !data/raw/.gitkeep
 __pycache__/
 .ipynb_checkpoints/
-push_to_github.bat
+*.bat

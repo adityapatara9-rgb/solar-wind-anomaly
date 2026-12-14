@@ -9,7 +9,7 @@ Finding unusual solar wind intervals in hourly OMNI data (2015–2026) with stat
 - [x] Data download, cleaning, exploratory analysis
 - [x] Statistical detector (robust z-score + shock jump rule)
 - [ ] ML detector
-- [ ] Validation against the Richardson–Cane ICME catalogue
+- [x] Validation of the statistical detector (ICME catalogue + Dst storms)
 - [ ] Classification + Dst comparison
 - [ ] Report, Streamlit app
 
@@ -26,6 +26,7 @@ Save the `.lst` file as `data/raw/omni2_hourly.lst` (not committed). The cleaned
 pip install -r requirements.txt
 python step1_clean_eda.py        # clean data + EDA plots
 python step2_stat_detection.py   # statistical detector, all baselines x thresholds
+python step3_validate.py         # score every config against ICMEs and Dst storms
 ```
 
 ## Layout
@@ -33,16 +34,21 @@ python step2_stat_detection.py   # statistical detector, all baselines x thresho
 ```
 step1_clean_eda.py         steps 1-3: load -> clean -> save -> plots
 step2_stat_detection.py    step 4: statistical detector
+step3_validate.py          step 7a: validation of every statistical config
 src/load_omni.py           read the .lst file, OMNI fill values -> NaN
 src/preprocess.py          impossible-value checks, <= 3 h gap interpolation
 src/eda.py                 all plots
-src/stat_detector.py       robust z-score, shock jump rule, flagged hours -> intervals
+src/stat_detector.py       robust z-score / IQR fences, shock jump rule, flagged hours -> intervals
+src/validate.py            ICME catalogue reader, Dst storm list, event-level matching
+data/catalogs/             Richardson & Cane ICME list (doi:10.7910/DVN/C2MHTH)
 results/figures/           plots
 results/stat_intervals/    detected intervals for each baseline / threshold
 results/stat_summary.csv   one row per baseline / threshold
+results/stat_validation.csv  recall / match scores per config
+results/storms_dst_below_50.csv  storm list built from Dst
 ```
 
-Each `src` file with real logic has a self-check: `python -m src.preprocess`, `python -m src.stat_detector`.
+Each `src` file with real logic has a self-check: `python -m src.preprocess`, `python -m src.stat_detector`, `python -m src.validate`.
 
 ## Decisions so far
 
@@ -55,3 +61,8 @@ Each `src` file with real logic has a self-check: `python -m src.preprocess`, `p
 | Robust z (median/MAD), not mean/std | Big storms inflate mean/std and hide themselves |
 | Shock = V, Np and B all jump up in the same hour | "Any one jumps" flagged 12–16 % of all hours |
 | Compare global vs 27-day rolling baseline | Normal \|B\| is ~4 nT at solar min, ~7 nT at solar max |
+| Validate against two lists: R&C ICMEs (shock -> ICME end) and Dst < -50 storms | No single list covers every anomaly type |
+| A detection up to 12 h before a storm counts as catching it | Dst responds hours after the solar wind driver |
+| Global baseline beat the 27-day rolling one (all 37 intense storms vs 89 %) | Around big storms the rolling baseline rises with the activity and hides the storm |
+| IQR fence 2.0 ≈ MAD z 3.5 (same recall) | After log10 the data is symmetric, so IQR ≈ 1.35 σ: the two are the same test |
+| **Final statistical detector: MAD z-score, global baseline, k = 3.5** | Best balance: 62 % ICME recall, 100 % intense storms, 61 % of detections match an ICME or storm |
