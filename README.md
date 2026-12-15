@@ -26,6 +26,10 @@ Finding unusual solar wind intervals in hourly OMNI data (1996–2026) with stat
 
 The final detector catches 80 % of catalogue ICMEs, 79 % of storms and all 124 intense storms while flagging 10.5 % of hours. The 126 missed ICMEs are weak ones: median lowest Dst -23 nT, and only 1 of them reached -100 nT.
 
+**Why do only some ICMEs cause a storm?** Those with a storm (334) are 17 % faster than those without (337), but their field supplies energy to the magnetosphere for 10 hours instead of 1 (median hours with V × southward Bz above 0.49 mV/m). A physics model of Dst (O'Brien & McPherron 2000, published constants, driven by solar wind only) follows the observed Dst with correlation 0.84. It underestimates the largest storms: -259 instead of -406 nT in May 2024.
+
+**Check against NASA's DONKI database (2010–2026).** 88 % of shocks with a speed jump above 100 km/s are found as shocks, but only 12 % of those below 25 km/s. Every NASA shock followed by an intense storm falls within 24 h of one of our anomalies. Four of our ICME candidates, which are not in the ICME catalogue, follow a shock that NASA links to a CME.
+
 ## Data
 
 NASA OMNIWeb [data form](https://omniweb.gsfc.nasa.gov/form/dx1.html): "Create file", "Hourly averaged", 1996-01-01 to the latest hour available (2026-01-10 at download time).
@@ -46,6 +50,8 @@ python step4b_other_algorithms.py    # Isolation Forest vs MCD, LOF, DBSCAN
 python step5_final_detectors.py      # final detectors on all years, threshold choice, link with Dst
 python step6_catalogue.py            # catalogue, classification, storms by type
 python step7_case_studies.py         # plots of four events
+python step8_dst_model.py            # physics model: why do some anomalies cause storms?
+python step9_nasa_donki.py           # comparison with NASA's DONKI event database
 ```
 
 ## Layout
@@ -59,9 +65,11 @@ src/ml_detector.py      features and Isolation Forest
 src/validate.py         reference event lists, event-level scores
 src/geomagnetic.py      min Dst per interval, comparison with chance
 src/classify.py         ICME / SIR / HSS / shock rules
+src/dst_model.py        Dst from the solar wind (O'Brien & McPherron 2000)
 
 data/catalogs/richardson_cane_icme.xlsx      ICME list (doi:10.7910/DVN/C2MHTH)
 data/catalogs/storm_drivers_1996_2026.txt    storms and their drivers, CC-BY 4.0 (Pedersen et al., doi:10.5281/zenodo.22142430)
+data/catalogs/nasa_donki.csv                 shocks and fast streams at Earth from NASA DONKI (downloaded by step 9)
 
 results/anomaly_catalogue.csv        MAIN RESULT: one row per anomalous interval
 results/storms_by_type.csv           storm share per type, against chance
@@ -74,6 +82,8 @@ results/algorithm_comparison.csv     Isolation Forest vs MCD, LOF, DBSCAN
 results/stat_summary.csv, stat_validation.csv, stat_intervals/    every statistical config
 results/flagged_hours.csv            hours flagged by the final detectors
 results/storms_dst_below_50.csv      storm list built from Dst
+results/why_storms.csv               intervals with and without a storm, per type
+results/donki_*.csv, icme_candidates_vs_nasa.csv    comparison with NASA DONKI
 results/figures/                     plots
 ```
 

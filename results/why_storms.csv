@@ -1,0 +1,7 @@
+type,had_storm,intervals,max_V,max_B,min_Bz,max_E,hours_of_supply,storm_predicted
+HSS,False,206,691.0,6.7,-2.3,1.57,2.0,0.08
+HSS,True,55,675.0,10.0,-6.0,3.91,4.0,0.58
+ICME,False,337,451.0,11.0,-1.7,0.82,1.0,0.18
+ICME,True,334,526.0,16.3,-10.9,5.05,10.0,0.88
+SIR,False,469,490.0,12.5,-4.7,2.3,2.0,0.09
+SIR,True,160,584.5,15.35,-9.4,4.42,7.0,0.75
