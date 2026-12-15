@@ -1,0 +1,6 @@
+type,intervals,median_hours,with_shock,median_min_dst,share_with_storm,share_by_chance,lift,p_value,share_with_intense_storm
+HSS,262,7.0,0.092,-36.0,0.225,0.096,2.348,0.001,0.004
+ICME,673,11.0,0.382,-53.0,0.526,0.109,4.829,0.001,0.178
+ICME candidate,12,11.5,0.167,-47.0,0.333,0.127,2.626,0.064,0.083
+SIR,629,8.0,0.231,-33.0,0.267,0.1,2.676,0.001,0.022
+Unclassified,725,5.0,0.079,-17.0,0.127,0.088,1.44,0.001,0.012

@@ -3,7 +3,7 @@ import pandas as pd
 
 # column order from omni2_hourly.fmt; value = OMNI fill value meaning "missing"
 COLUMNS = {
-    "year": None, "doy": None, "hour": None,
+    "year": None, "day": None, "hour": None,
     "B": 999.9,            # |B| average, nT
     "By": 999.9,           # GSM, nT
     "Bz": 999.9,           # GSM, nT
@@ -27,6 +27,6 @@ def load_omni(path):
     for col, fill in COLUMNS.items():
         if fill is not None:
             df[col] = df[col].mask(df[col] >= fill)
-    df.index = pd.to_datetime(df.year * 1000 + df.doy, format="%Y%j") + pd.to_timedelta(df.hour, unit="h")
+    df.index = pd.to_datetime(df.year * 1000 + df.day, format="%Y%j") + pd.to_timedelta(df.hour, unit="h")
     df.index.name = "time"
-    return df.drop(columns=["year", "doy", "hour"])
+    return df.drop(columns=["year", "day", "hour"])
