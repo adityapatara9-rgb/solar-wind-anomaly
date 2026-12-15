@@ -31,7 +31,7 @@ def fill_short_gaps(s, max_gap=MAX_GAP_H):
 
 
 def preprocess(df):
-    df = df.drop(columns="pflux10")          # empty from mid-2020 onwards
+    df = df.drop(columns="pflux10")          # empty from mid-2020 onwards, patchy before 2006
     df["Kp"] = df.pop("Kp10") / 10
     df, impossible = remove_impossible(df)
     df["interpolated"] = False

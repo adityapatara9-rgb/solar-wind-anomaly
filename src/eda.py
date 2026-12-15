@@ -32,6 +32,7 @@ def plot_distributions(df, path):
     for i, c in enumerate(CORE):
         x = df[c].dropna()
         axes[0, i].hist(x, bins=80, color=BLUE)
+        axes[0, i].set_ylabel("number of hours", fontsize=8)
         axes[0, i].set_title(f"{LABELS[c]}   skew = {skew(x):.2f}", fontsize=9)
         style(axes[0, i])
         if c in LOG_COLS:
@@ -96,7 +97,7 @@ def plot_event(df, start, end, path, title, marks=()):
 
 def plot_yearly_rate(rates, path, title):
     """rates: index = year, one column per method, values = % of hours flagged."""
-    ax = rates.plot.bar(figsize=(10, 4), color=[BLUE, ORANGE], width=0.75, rot=0)
+    ax = rates.plot.bar(figsize=(16, 4), color=[BLUE, ORANGE], width=0.75, rot=0)
     ax.set_ylabel("% of hours flagged")
     ax.set_xlabel("")
     ax.legend(frameon=False, fontsize=9)
@@ -105,3 +106,25 @@ def plot_yearly_rate(rates, path, title):
     ax.figure.tight_layout()
     ax.figure.savefig(path, dpi=150)
     plt.close(ax.figure)
+
+
+def plot_types(cat, path):
+    """Violin per structure type; types with few intervals are left out."""
+    types = [t for t in ("ICME", "SIR", "HSS", "Unclassified") if (cat.type == t).sum() >= 20]
+    panels = {"max_V": "max V (km/s)", "median_T_ratio": "log10 (Tp / expected Tp)", "max_B": "max |B| (nT)", "min_dst": "min Dst (nT)"}
+    fig, axes = plt.subplots(1, 4, figsize=(16, 4.5))
+    for ax, (c, label) in zip(axes, panels.items()):
+        data = [cat.loc[cat.type == t, c].dropna() for t in types]
+        parts = ax.violinplot([np.log10(d) for d in data] if c == "median_T_ratio" else data, showmedians=True, showextrema=False)
+        for body in parts["bodies"]:
+            body.set(facecolor=BLUE, alpha=0.5)
+        parts["cmedians"].set_color(INK)
+        ax.set_xticks(range(1, len(types) + 1), [f"{t}\nn={len(d)}" for t, d in zip(types, data)])
+        ax.set_ylabel(label, fontsize=9)
+        style(ax)
+    axes[1].axhline(np.log10(0.5), color=ORANGE, lw=1, ls="--")          # below this line = too cold, ICME sign
+    axes[3].axhline(-50, color=ORANGE, lw=1, ls="--")                    # storm threshold
+    fig.suptitle("Anomalous intervals by type (line in each violin = median)", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)

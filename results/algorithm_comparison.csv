@@ -1,0 +1,7 @@
+algorithm,flagged_%,intervals,icme_recall,icme_recall_by_chance,storm_recall,intense_storm_recall,on_icme_or_storm
+isolation_forest,7.152,1689,0.716,0.275,0.676,1.0,0.492
+mcd,7.152,1067,0.371,0.179,0.487,0.766,0.426
+lof_20_neighbours,7.152,2475,0.609,0.315,0.495,0.823,0.31
+dbscan_eps_1.11,7.151,1611,0.741,0.284,0.697,1.0,0.524
+dbscan_eps_0.89,15.011,3055,0.92,0.455,0.855,1.0,0.348
+dbscan_eps_1.33,3.706,894,0.594,0.161,0.513,0.952,0.676

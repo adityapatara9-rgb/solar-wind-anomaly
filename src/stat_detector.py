@@ -7,16 +7,18 @@ import numpy as np
 import pandas as pd
 
 MAD_TO_SIGMA = 1.4826                 # MAD * 1.4826 = sigma of a normal distribution
+K = 3.0                               # final threshold: recall first, see results/threshold_sensitivity.csv
 LEVEL_PARAMS = ["V", "Np", "Tp", "B", "Bz"]
 JUMP_PARAMS = ["V", "Np", "B"]
 LOG_PARAMS = ["Np", "Tp", "B"]
 
 
-def robust_z(x, window=None, center=True):
-    """window=None: one baseline for all 11 years. window='27D': baseline = one solar rotation around each hour."""
+def robust_z(x, window=None, center=True, ref=None):
+    """window=None: one baseline for all years, taken from ref (default: x itself). window='27D': one solar rotation around each hour."""
     if window is None:
-        med = x.median()
-        mad = (x - med).abs().median()
+        ref = x if ref is None else ref
+        med = ref.median()
+        mad = (ref - med).abs().median()
     else:
         roll = lambda s: s.rolling(window, center=center, min_periods=24 * 7).median()
         med = roll(x)
@@ -31,15 +33,22 @@ def iqr_score(x):
     return ((x - q3).clip(lower=0) + (q1 - x).clip(lower=0)) / iqr
 
 
-def detect(df, k=3.5, window="27D", center=True, method="mad"):
-    """method='mad': robust z (window used). method='iqr': global Tukey fences, k = fence multiplier."""
+def log_params(df):
     t = df[LEVEL_PARAMS].copy()
     t[LOG_PARAMS] = np.log10(t[LOG_PARAMS])
+    return t
+
+
+def detect(df, k=K, window=None, center=True, method="mad", ref=None):
+    """method='mad': robust z (window used). method='iqr': global Tukey fences, k = fence multiplier.
+    ref: take the global baseline from this DataFrame instead of df (to test on years the baseline has not seen)."""
+    t = log_params(df)
+    r = t if ref is None else log_params(ref)
     if method == "iqr":
         z = pd.DataFrame({p: iqr_score(t[p]) for p in LEVEL_PARAMS})
     else:
-        z = pd.DataFrame({p: robust_z(t[p], window, center) for p in LEVEL_PARAMS})
-    zj = pd.DataFrame({p: robust_z(t[p].diff()) for p in JUMP_PARAMS})  # hourly change has no solar-cycle drift
+        z = pd.DataFrame({p: robust_z(t[p], window, center, r[p]) for p in LEVEL_PARAMS})
+    zj = pd.DataFrame({p: robust_z(t[p].diff(), ref=r[p].diff()) for p in JUMP_PARAMS})  # hourly change has no solar-cycle drift
     out = pd.DataFrame({
         "level_flag": (z.abs() > k).any(axis=1),
         # "any one param jumps" flagged 12-16 % of hours: hourly Np/B noise is heavy-tailed
