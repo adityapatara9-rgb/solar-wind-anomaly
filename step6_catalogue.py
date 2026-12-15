@@ -25,7 +25,7 @@ cat["min_Bz"] = [df.Bz[h].min() for h in hours]
 cat["median_T_ratio"] = [phys.t_ratio[h].median() for h in hours]
 cat = add_min_dst(cat, df.Dst)
 cat["storm"] = np.select([cat.min_dst < -100, cat.min_dst < -50], ["intense", "moderate"], "none")
-cat.to_csv("results/anomaly_catalogue.csv", index=False, float_format="%.2f")
+cat.drop(columns="dst_window_h").to_csv("results/anomaly_catalogue.csv", index=False, float_format="%.2f")
 print(f"{len(cat)} intervals, confidence: {cat.confidence.value_counts().to_dict()}")
 
 by_type = pd.DataFrame([{"type": t, "intervals": len(g), "median_hours": g.duration_h.median(), "with_shock": g.shock.mean(),
