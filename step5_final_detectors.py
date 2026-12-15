@@ -6,7 +6,7 @@ Neither detector ever sees Dst, so Dst is an independent check.
 """
 import pandas as pd
 
-from src.geomagnetic import compare_with_chance
+from src.geomagnetic import add_min_dst, compare_with_chance
 from src.ml_detector import anomaly_scores, features, fit_forests, flag_most_unusual
 from src.stat_detector import K, detect, to_intervals
 from src.validate import evaluate, load_icmes, storm_list
@@ -19,7 +19,7 @@ forest = anomaly_scores(fit_forests(x), x).mean(axis=1)
 
 def row(name, k, f):
     iv = to_intervals(f)
-    return {"detector": name, "k": k, "flagged_%": f.mean() * 100, **evaluate(iv, icmes, storms), **compare_with_chance(iv, df.Dst)}
+    return {"detector": name, "k": k, "flagged_%": f.mean() * 100, **evaluate(iv, icmes, storms), **compare_with_chance(add_min_dst(iv, df.Dst), df.Dst)}
 
 
 sensitivity = []

@@ -11,17 +11,18 @@ Finding unusual solar wind intervals in hourly OMNI data (1996–2026) with stat
 - [x] ML detector (Isolation Forest), comparison with the statistical one and with MCD / LOF / DBSCAN
 - [x] Final combined detector on 1996–2026
 - [x] Catalogue of 2301 anomalous intervals, classified (ICME / SIR / HSS) and linked to Dst
-- [ ] Case studies, report, Streamlit app
+- [x] Case studies
+- [ ] Report, Streamlit app
 
 ## Main results
 
 | Type | Intervals | With a storm (Dst < -50) | Expected by chance | With an intense storm (< -100) |
 |---|---|---|---|---|
-| ICME | 673 | 53 % | 11 % | 17.8 % |
-| SIR | 629 | 27 % | 10 % | 2.2 % |
-| HSS | 262 | 23 % | 10 % | 0.4 % |
-| ICME candidate (not in the catalogue) | 12 | 33 % | 13 % | 8.3 % |
-| Unclassified | 725 | 13 % | 9 % | 1.2 % |
+| ICME | 673 | 50 % | 10 % | 17.2 % |
+| SIR | 629 | 25 % | 10 % | 2.1 % |
+| HSS | 262 | 21 % | 9 % | 0.4 % |
+| ICME candidate (not in the catalogue) | 12 | 25 % | 12 % | 8.3 % |
+| Unclassified | 725 | 11 % | 9 % | 1.0 % |
 
 The final detector catches 80 % of catalogue ICMEs, 79 % of storms and all 124 intense storms while flagging 10.5 % of hours. The 126 missed ICMEs are weak ones: median lowest Dst -23 nT, and only 1 of them reached -100 nT.
 
@@ -43,6 +44,7 @@ python step4_ml_detection.py         # Isolation Forest vs statistical, also on 
 python step4b_other_algorithms.py    # Isolation Forest vs MCD, LOF, DBSCAN
 python step5_final_detectors.py      # final detectors on all years, threshold choice, link with Dst
 python step6_catalogue.py            # catalogue, classification, storms by type
+python step7_case_studies.py         # plots of four events
 ```
 
 ## Layout
@@ -89,6 +91,7 @@ Each `src` file with real logic has a self-check, e.g. `python -m src.classify`.
 | Compare global vs 27-day rolling baseline | Normal \|B\| is ~4 nT at solar min, ~7 nT at solar max |
 | Validate against two lists: R&C ICMEs (shock -> ICME end) and Dst < -50 storms | No single list covers every anomaly type |
 | A detection up to 12 h before a storm counts as catching it | Dst responds hours after the solar wind driver |
+| Dst of an interval is read until 12 h after it ends, or until the next interval starts | Otherwise the storm of the next interval is counted twice (7 September 2017: -148 instead of -28 nT) |
 | Compare every score with chance level: same detections shifted by 180 days (`icme_recall_by_chance`) | Many or long detections overlap events by accident |
 | Global baseline beat the 27-day rolling one (k = 3.5: 98 % of intense storms vs 93 %, 61 % of ICMEs vs 55 %, with fewer hours flagged) | Around big storms the rolling baseline rises with the activity and hides the storm |
 | IQR fence 2.0 ≈ MAD z 3.5 (64 % vs 61 % ICME recall at 4.2 % vs 3.9 % of hours) | After log10 the data is nearly symmetric, so IQR ≈ 1.35 σ: the two are almost the same test |
@@ -100,7 +103,7 @@ Each `src` file with real logic has a self-check, e.g. `python -m src.classify`.
 | Test on unseen years (build 2015–2026, apply to 1996–2014) | Combined detector: 81 % → 81 % ICME recall, so the method carries over |
 | Final detectors are built on all of 1996–2026 | Unsupervised: they never see ICME labels or Dst, so using all years leaks nothing |
 | **Final detector: an hour is anomalous if either detector flags it, k = 3.0** | Missing an event is worse than a false alarm. Going lower (k = 2.5) finds 92 % of ICMEs but flags 19 % of hours and chance alone gives 53 % |
-| Confidence: high = both detectors agree on some hour, candidate = only one | Keeps the extra detections without hiding that they are weaker: 37 % of high vs 17 % of candidate intervals contain a storm |
+| Confidence: high = both detectors agree on some hour, candidate = only one | Keeps the extra detections without hiding that they are weaker: 35 % of high vs 15 % of candidate intervals contain a storm |
 | Classification by physics rules, not ML | Complete labels exist for ICMEs only; rules can be explained and come from published criteria |
 | Rules tested with the ICME catalogue hidden | Of known HSS/SIR intervals, 79 % are labelled HSS or SIR and 0.7 % ICME candidate. Of known ICMEs only 35 % are recognised, so the ICME label mainly relies on the catalogue |
 
@@ -121,6 +124,7 @@ Each `src` file with real logic has a self-check, e.g. `python -m src.classify`.
 - **The global baseline flags more hours in active years**: 13.9 % of hours in 2003 (median speed 533 km/s) against 0.7 % in 2020 (k = 3.5).
 - **The choices of k and baseline were made on the same events used for scoring**; the test on unseen years limits this risk but does not remove it.
 - **About a third of the intervals are unclassified.**
+- **The SIR rule looks one day around each interval**, so a short disturbance just before a SIR can also get the label (26 September 2017).
 - **Data goes missing during intense storms.** Dst comes from ground stations and is never missing, so it can be used to check. Share of raw hours with at least one of V, Np, Tp, \|B\|, Bz missing:
 
 | Dst (nT) | Hours | Missing |

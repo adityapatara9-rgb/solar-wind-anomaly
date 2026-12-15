@@ -1,10 +1,12 @@
 """Plots for the exploratory analysis and the detector results."""
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
 from matplotlib.ticker import NullFormatter
 from scipy.stats import skew
 
 BLUE, ORANGE, INK, GREY = "#257de0", "#f47230", "#191919", "#666666"
+TYPE_COLORS = {"ICME": "#d62728", "ICME candidate": "#e377c2", "SIR": "#f5a623", "HSS": "#2ca02c", "Unclassified": "#888888"}
 CORE = ["V", "Np", "Tp", "B", "Bz"]
 LOG_COLS = ["Np", "Tp", "B"]          # right-skewed, ~symmetric after log10
 LABELS = {"V": "V (km/s)", "Np": "Np (cm$^{-3}$)", "Tp": "Tp (K)", "B": "|B| (nT)", "Bz": "Bz GSM (nT)",
@@ -65,8 +67,8 @@ def plot_long_series(df, path):
     plt.close(fig)
 
 
-def plot_event(df, start, end, path, title, marks=()):
-    """Stacked panels for one event; marks = [(timestamp, label), ...]."""
+def plot_event(df, start, end, path, title, marks=(), intervals=None):
+    """Stacked panels for one event; marks = [(timestamp, label), ...]; intervals = catalogue rows to shade, coloured by type."""
     w = df.loc[start:end]
     panels = ["B", "Bz", "V", "Np", "Tp", "beta", "alpha_ratio", "Dst"]
     fig, axes = plt.subplots(len(panels), 1, figsize=(12, 13), sharex=True)
@@ -87,9 +89,15 @@ def plot_event(df, start, end, path, title, marks=()):
         style(ax)
         for t, _ in marks:
             ax.axvline(t, color=INK, lw=0.8, ls=":")
+        if intervals is not None:
+            for iv in intervals.itertuples():
+                ax.axvspan(iv.start, iv.end, color=TYPE_COLORS[iv.type], alpha=0.18, lw=0)
     for t, label in marks:
         axes[0].annotate(label, (t, 1.02), xycoords=("data", "axes fraction"), fontsize=8, ha="center")
-    axes[0].set_title(title, fontsize=11, pad=18)
+    if intervals is not None:
+        axes[0].legend(handles=[Patch(color=TYPE_COLORS[t], alpha=0.3, label=t) for t in intervals.type.unique()],
+                       loc="upper right", fontsize=8, frameon=False)
+    axes[0].set_title(title, fontsize=11, pad=30)
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
