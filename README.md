@@ -31,12 +31,13 @@ The final detector catches 80 % of catalogue ICMEs, 79 % of storms and all 124 i
 NASA OMNIWeb [data form](https://omniweb.gsfc.nasa.gov/form/dx1.html): "Create file", "Hourly averaged", 1996-01-01 to the latest hour available (2026-01-10 at download time).
 Variables: IMF magnitude, By/Bz GSM, RMS field vector, proton temperature, density, speed, alpha/proton ratio, flow pressure, plasma beta, Kp, sunspot number, Dst, AE, proton flux >10 MeV.
 
-Save the `.lst` file as `data/raw/omni2_hourly.lst` (not committed). The cleaned dataset is `data/processed/omni_hourly_clean.csv`. The ICME catalogue starts in May 1996, hence the start year.
+`python step0_download.py` sends this request and saves `data/raw/omni2_hourly.lst` (not committed). The cleaned dataset is `data/processed/omni_hourly_clean.csv`. The ICME catalogue starts in May 1996, hence the start year.
 
 ## Run
 
 ```bash
 pip install -r requirements.txt
+python step0_download.py             # raw data from NASA OMNIWeb
 python step1_clean_eda.py            # clean data + EDA plots
 python step2_stat_detection.py       # statistical detector, all baselines x thresholds
 python step3_validate.py             # score every config against ICMEs and Dst storms
@@ -103,7 +104,7 @@ Each `src` file with real logic has a self-check, e.g. `python -m src.classify`.
 | Test on unseen years (build 2015–2026, apply to 1996–2014) | Combined detector: 81 % → 81 % ICME recall, so the method carries over |
 | Final detectors are built on all of 1996–2026 | Unsupervised: they never see ICME labels or Dst, so using all years leaks nothing |
 | **Final detector: an hour is anomalous if either detector flags it, k = 3.0** | Missing an event is worse than a false alarm. Going lower (k = 2.5) finds 92 % of ICMEs but flags 19 % of hours and chance alone gives 53 % |
-| Confidence: high = both detectors agree on some hour, candidate = only one | Keeps the extra detections without hiding that they are weaker: 35 % of high vs 15 % of candidate intervals contain a storm |
+| Confidence: high = both detectors flag the same hour at least once, candidate = they never do; `detected_by` names the detector(s) | Keeps the extra detections without hiding that they are weaker: 35 % of high vs 15 % of candidate intervals contain a storm |
 | Classification by physics rules, not ML | Complete labels exist for ICMEs only; rules can be explained and come from published criteria |
 | Rules tested with the ICME catalogue hidden | Of known HSS/SIR intervals, 79 % are labelled HSS or SIR and 0.7 % ICME candidate. Of known ICMEs only 35 % are recognised, so the ICME label mainly relies on the catalogue |
 

@@ -19,6 +19,7 @@ phys = hourly_physics(df)
 cat = classify(to_intervals(flags.any(axis=1)), df, icmes)
 hours = [slice(s, e) for s, e in zip(cat.start, cat.end)]
 cat["confidence"] = ["high" if flags[h].all(axis=1).any() else "candidate" for h in hours]   # high = both detectors agree on some hour
+cat["detected_by"] = ["both" if flags[h].any().all() else flags[h].any().idxmax() for h in hours]
 for c in ["V", "Np", "Tp", "B", "Pdyn"]:
     cat[f"max_{c}"] = [df[c][h].max() for h in hours]
 cat["min_Bz"] = [df.Bz[h].min() for h in hours]
