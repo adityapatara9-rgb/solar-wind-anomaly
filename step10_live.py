@@ -40,7 +40,8 @@ def hourly_at_earth(wind, mag):
     g = m.groupby(hour)
     h = g.mean().where(g.count() >= MIN_MINUTES).asfreq("h")
     h["Pdyn"] = 2e-6 * h.Np * h.V ** 2                     # nPa, the OMNI formula when helium is not measured
-    return h[:h[["V", "Np", "Bz"]].dropna().index[-1]]     # the newest hour must be complete
+    complete = h[["V", "Np", "Bz"]].dropna().index
+    return h[complete[0]:complete[-1]]                     # the first and the newest hour must be complete
 
 
 def forecast_dst(h, first_dst):

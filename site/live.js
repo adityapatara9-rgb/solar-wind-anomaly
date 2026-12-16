@@ -4,6 +4,7 @@ import { COLORS, HOUR, clamp, fit, font, glowLine, lerp, load, rgba, small, time
 
 const NOAA = "https://services.swpc.noaa.gov/", L1_KM = 1.5e6, MINUTES = 15;      // an hour needs at least this many minutes of data
 const LOG = ["Np", "Tp", "B"], NAMES = { V: "speed", Np: "density", Tp: "temperature", B: "field strength", Bz: "Bz" };
+const CRAFT = { SOLAR1: ["SOLAR-1", "NOAA's space weather satellite, launched in 2025"], ACE: ["ACE", "a NASA solar wind satellite"], IMAP: ["IMAP", "a NASA satellite"], DSCOVR: ["DSCOVR", "a NOAA solar wind satellite"] };
 const mean = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null), median = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
 const utc = (t, o = { hour: "2-digit", minute: "2-digit" }) => new Date(t).toLocaleString("en-GB", { timeZone: "UTC", ...o });
 const nT = (v) => `${v < 0 ? "−" : ""}${Math.abs(Math.round(v))} nT`;
@@ -23,7 +24,9 @@ export function hourly(wind, mag) {
   }
   const first = Math.min(...bins.keys()), last = Math.max(...bins.keys()), out = [];
   for (let t = first; t <= last; t += HOUR) { const b = bins.get(t), h = { t }; for (const k in NAMES) h[k] = b?.[k].length >= MINUTES ? mean(b[k]) : null; out.push(h); }
-  while (out.length && ["V", "Np", "Bz"].some((k) => out.at(-1)[k] == null)) out.pop();      // the newest hour must be complete
+  const gap = (h) => ["V", "Np", "Bz"].some((k) => h[k] == null);      // the first and the newest hour must be complete
+  while (out.length && gap(out[0])) out.shift();
+  while (out.length && gap(out.at(-1))) out.pop();
   return out;
 }
 
@@ -67,10 +70,11 @@ export async function live(el) {
     const next = model.at(-1), when = last.t + HOUR;
     $("#live-dst").textContent = next == null ? "Not available" : nT(next); $("#live-dst").style.color = next < -100 ? COLORS.ICME : next < -50 ? COLORS.SIR : COLORS.Dst;
     $("#live-dst-why").textContent = next == null ? "The model needs speed, density, Bz and a first Dst value." : `${next < -100 ? "The model shows an intense storm" : next < -50 ? "The model shows a moderate storm" : "The model shows no storm"} for ${utc(when)} to ${utc(when + HOUR)} UTC. ${next < -50 ? "In big storms the real value can be much lower." : `Typical error on past data: ±${Math.round(base.rmse)} nT.`}`;
-    note.textContent = `Last measurement at the spacecraft: ${utc(Math.max(...wind.filter((r) => r.active).map((r) => time(r.time_tag + "Z"))), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })} UTC. ` +
+    const source = wind.find((r) => r.active)?.source, craft = CRAFT[source] ?? [source, "a satellite"];
+    note.textContent = `Measured by ${craft[0]}, ${craft[1]}, 1.5 million km from Earth. Last measurement: ${utc(Math.max(...wind.filter((r) => r.active).map((r) => time(r.time_tag + "Z"))), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })} UTC. ` +
       (errors.length ? `Over these hours the Dst model was off by ${mean(errors).toFixed(0)} nT on average.` : "Observed Dst is not available at the moment.");
     const density = {}; for (const r of wind) if (r.proton_density > 0) (density[r.source] ??= []).push(r.proton_density);
-    if (Object.keys(density).length > 1) $("#live-spread").textContent = ` They do not even agree with each other: typical density over the last day is ${Object.entries(density).map(([s, v]) => `${median(v).toFixed(1)} (${s})`).join(", ")} per cm³.`;
+    if (Object.keys(density).length > 1) $("#live-spread").textContent = ` They do not even agree with each other: typical density over the last day is ${Object.entries(density).map(([s, v]) => `${median(v).toFixed(1)} (${CRAFT[s]?.[0] ?? s})`).join(", ")} per cm³.`;
     const paint = () => draw($("canvas"), hours, found, dst, model, now);
     box.hidden = false; paint(); addEventListener("resize", paint); document.fonts.ready.then(paint);
   } catch (e) {
