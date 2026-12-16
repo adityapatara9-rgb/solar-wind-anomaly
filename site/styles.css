@@ -110,8 +110,9 @@ main>section,footer{position:relative}
 .films video{width:min(100%,80vh);aspect-ratio:1;object-fit:cover;border-radius:20px;display:block;box-shadow:0 0 110px rgba(255,90,20,.24)}
 #f-flare video{box-shadow:0 0 110px rgba(0,170,160,.26)}
 .reel{position:relative;width:min(100%,80vh)}.films .reel video{width:100%}
-.reel img{position:absolute;left:50%;top:50.4%;width:20.4%;transform:translate(-50%,-50%);-webkit-mask:radial-gradient(circle,#000 54%,transparent 68%);mask:radial-gradient(circle,#000 54%,transparent 68%);animation:sunglow 4s ease-in-out infinite}
-@keyframes sunglow{50%{filter:brightness(1.35)}}
+.reel::after{content:"";position:absolute;left:50.1%;top:50.4%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,#ffb84d 33%,rgba(255,132,28,.92) 38%,rgba(226,74,8,.78) 50%,rgba(176,30,0,.6) 66%,rgba(140,10,0,.42) 80%,transparent);animation:sunglow 4s ease-in-out infinite}
+.reel img{position:absolute;z-index:1;left:50.1%;top:50.4%;width:20.4%;transform:translate(-50%,-50%);-webkit-mask:radial-gradient(closest-side,#000 70%,transparent 78%);mask:radial-gradient(closest-side,#000 70%,transparent 78%)}
+@keyframes sunglow{50%{filter:brightness(1.18)}}
 .films figcaption{display:none;font:600 18px var(--display);margin:0}
 .films figure.on{opacity:1}
 .films.both figure{opacity:1;inset:0 51% 0 0;align-content:center;gap:12px}.films.both #f-cme{inset:0 0 0 51%}.films.both figcaption{display:block}
