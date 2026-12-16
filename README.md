@@ -13,6 +13,7 @@ Finding unusual solar wind intervals in hourly OMNI data (1996–2026) with stat
 - [x] Catalogue of 2301 anomalous intervals, classified (ICME / SIR / HSS) and linked to Dst
 - [x] Case studies
 - [x] Website (HELIOSTORM) with an interactive explorer
+- [x] Live panel on the website: statistical detector and Dst model on NOAA real-time data
 - [ ] Report
 
 ## Main results
@@ -30,6 +31,8 @@ The final detector catches 80 % of catalogue ICMEs, 79 % of storms and all 124 i
 **Why do only some ICMEs cause a storm?** Those with a storm (334) are 17 % faster than those without (337), but their field supplies energy to the magnetosphere for 10 hours instead of 1 (median hours with V × southward Bz above 0.49 mV/m). A physics model of Dst (O'Brien & McPherron 2000, published constants, driven by solar wind only) follows the observed Dst with correlation 0.84. It underestimates the largest storms: -259 instead of -406 nT in May 2024.
 
 **Check against NASA's DONKI database (2010–2026).** 88 % of shocks with a speed jump above 100 km/s are found as shocks, but only 12 % of those below 25 km/s. Every NASA shock followed by an intense storm falls within 24 h of one of our anomalies. Four of our ICME candidates, which are not in the ICME catalogue, follow a shock that NASA links to a CME.
+
+**Live panel.** The website section "Right now" runs the statistical detector and the Dst model, with the same baselines and constants, on the last 24 hours of NOAA real-time data. Nothing is fitted to live data. The warning time is short, about an hour, because the wind is measured 1.5 million km before Earth. It is less accurate than the results above: the data is raw, the arrival time is estimated as distance / speed (OMNI uses a more careful method), the spacecraft disagree with each other, the model underestimates big storms, and Isolation Forest does not run there. How often the live version is right has not been measured.
 
 ## Data
 
@@ -118,6 +121,7 @@ Each `src` file with real logic has a self-check, e.g. `python -m src.classify`.
 | Final detectors are built on all of 1996–2026 | Unsupervised: they never see ICME labels or Dst, so using all years leaks nothing |
 | **Final detector: an hour is anomalous if either detector flags it, k = 3.0** | Missing an event is worse than a false alarm. Going lower (k = 2.5) finds 92 % of ICMEs but flags 19 % of hours and chance alone gives 53 % |
 | Confidence: high = both detectors flag the same hour at least once, candidate = they never do; `detected_by` names the detector(s) | Keeps the extra detections without hiding that they are weaker: 35 % of high vs 15 % of candidate intervals contain a storm |
+| Live panel uses the existing detector and Dst model, no new forecasting model | Nothing new to validate; the browser code gives the same flags as Python on all 26,304 hours of 2023–2025, and the same Dst |
 | Classification by physics rules, not ML | Complete labels exist for ICMEs only; rules can be explained and come from published criteria |
 | Rules tested with the ICME catalogue hidden | Of known HSS/SIR intervals, 79 % are labelled HSS or SIR and 0.7 % ICME candidate. Of known ICMEs only 35 % are recognised, so the ICME label mainly relies on the catalogue |
 

@@ -17,6 +17,7 @@ To publish on GitHub Pages: push the repository, open Settings > Pages, choose "
 | `core.js` | pinned scroll scenes, canvas helpers |
 | `scenes.js` | Sun to Earth, magnetosphere, both detector explanations |
 | `timeline.js` | 30-year chart and the buttons that fly into three storms |
+| `live.js` | live panel: NOAA real-time data, the statistical detector and the Dst model in the browser |
 | `explorer.js` | interactive Plotly chart and event table |
 
 ## Where each explanation graph comes from
@@ -37,6 +38,7 @@ To publish on GitHub Pages: push the repository, open Settings > Pages, choose "
 | No answer key | `data/catalogs/richardson_cane_icme.xlsx`, the days of 2024 |
 | A fair match | Flags |
 | From dots to events | Dataset, flags, `results/anomaly_catalogue.csv` |
+| Right now | NOAA SWPC, fetched by the browser: `rtsw_wind_1m.json`, `rtsw_mag_1m.json` (last 24 hours) and `kyoto-dst.json`. Baselines from the dataset, in `data/live.json` |
 | 30 years of solar wind | Dataset and flags. Overview: daily mean of speed, density, temperature and field, daily minimum of Bz and Dst. After zooming in: every hour |
 
 ## Image credits

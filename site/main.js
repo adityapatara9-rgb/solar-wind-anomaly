@@ -2,6 +2,7 @@ import { Scene, startLoop, load, reduced, small, clamp, COLORS, fmt } from "./co
 import { journey, earth, stat, ml, dots, miniChart, scatter } from "./scenes.js";
 import { timeline } from "./timeline.js";
 import { explorer } from "./explorer.js";
+import { live } from "./live.js";
 
 const PROJECT_NAME = "HELIOSTORM";      // the big title; change it here
 
@@ -134,4 +135,5 @@ function background() {
 addEventListener("resize", () => (lastY = -1));
 startLoop(background);
 ScrollTrigger.refresh();
+new IntersectionObserver((e, o) => { if (e.at(-1).isIntersecting) { o.disconnect(); live($("#live")); } }, { rootMargin: "1200px" }).observe($("#live"));
 new IntersectionObserver((e, o) => { if (e.at(-1).isIntersecting) { o.disconnect(); explorer(catalogue, m); } }, { rootMargin: "1200px" }).observe($("#explore"));

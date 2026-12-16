@@ -220,6 +220,31 @@
   <p class="intro">We also checked our shocks against DONKI, the event list kept by NASA's forecasters. Of their strong shocks, with a speed jump above 100 km/s, we found <b data-m="donki_strong" data-f="pct"></b>. Of the weakest, below 25 km/s, only <b data-m="donki_weak" data-f="pct"></b>.</p>
 </section>
 
+<!-- live -->
+<section class="block" id="live" data-glow="blue">
+  <h2>Right now</h2>
+  <p class="intro">Everything above looked at the past. Here the same statistical detector and the same Dst model run, unchanged, on live data from NOAA. The spacecraft sits ahead of Earth, so it feels the wind up to about an hour before we do. That gives a short warning.</p>
+  <div id="live-box" hidden>
+    <div class="two">
+      <div class="panel pad"><h4>Solar wind</h4><b class="num" id="live-state"></b><p class="small" id="live-why"></p></div>
+      <div class="panel pad"><h4>Dst in the next hour or two</h4><b class="num" id="live-dst"></b><p class="small" id="live-dst-why"></p></div>
+    </div>
+    <div class="panel pad"><canvas class="mini tall" role="img" aria-label="Live solar wind speed, density, Bz and Dst of the last day, with the model's next value"></canvas>
+      <div class="legend"><span style="--c:var(--stat)">Unusual hours</span><span style="--c:var(--dst)">Observed Dst</span><span style="--c:#fff">Dst model</span></div></div>
+  </div>
+  <p class="small" id="live-note" role="status">Loading live data…</p>
+  <h3>Why is live less accurate?</h3>
+  <ul class="plain">
+    <li><b>Raw data.</b> The percentages above come from NASA's checked OMNI record. Live data can have gaps, spikes and small errors. We have not measured how often the live version is right.</li>
+    <li><b>Arrival time is a guess.</b> We divide the distance, 1.5 million km, by the wind speed. OMNI uses a more careful method, so our times can be off.</li>
+    <li><b>One spacecraft, one point.</b> We use the one NOAA marks as active. What passes it may look different when it reaches Earth, and other spacecraft nearby measure other values.<span id="live-spread"></span></li>
+    <li><b>The model is simple.</b> It is typically off by <span data-m="model_rmse" data-f="int"></span> nT, but by <span data-m="model_rmse_intense" data-f="int"></span> nT during intense storms. It underestimates the biggest ones: for May 2024 it gives <span data-m="may_model" data-f="int"></span> nT, the real value was <span data-m="may_dst" data-f="int"></span> nT.</li>
+    <li><b>It cannot see far ahead.</b> Nobody can measure the next turn of Bz before it reaches the spacecraft.</li>
+    <li><b>Only half of our system.</b> Machine learning does not run here, so some events will be missed. And unusual does not always mean a storm.</li>
+  </ul>
+  <p class="small">A student project, not an official forecast. For real warnings see <a href="https://www.swpc.noaa.gov/">NOAA's Space Weather Prediction Center</a>.</p>
+</section>
+
 <!-- 13 explorer -->
 <section class="block" id="explore" data-glow="none">
   <h2>Explore it yourself</h2>
@@ -250,13 +275,13 @@
     <li>About a third of the events fit none of our types.</li>
   </ul>
   <h3>What could come next</h3>
-  <p class="intro">Minute-by-minute data for sharper shocks, live spacecraft data, and estimating the chance of a storm while an event is still arriving.</p>
+  <p class="intro">Minute-by-minute data for sharper shocks, machine learning on live data, and estimating the chance of a storm while an event is still arriving.</p>
 </section>
 </main>
 
 <footer data-glow="none">
   <h3>Credits</h3>
-  <p>Data: NASA/GSFC OMNIWeb (OMNI2); Dst index from WDC for Geomagnetism, Kyoto, via OMNI; ICME catalogue by I. Richardson and H. Cane; storm drivers by Pedersen et al. (CC BY 4.0); shock list from NASA CCMC DONKI.</p>
+  <p>Data: NASA/GSFC OMNIWeb (OMNI2); Dst index from WDC for Geomagnetism, Kyoto, via OMNI; ICME catalogue by I. Richardson and H. Cane; storm drivers by Pedersen et al. (CC BY 4.0); shock list from NASA CCMC DONKI; live solar wind and Dst from NOAA SWPC.</p>
   <p>Images: first picture, <a href="https://images.nasa.gov/details/GSFC_20171208_Archive_e001661">NASA/GSFC/SDO, 31 August 2012</a>. Sunspots (9 May 2024), coronal hole (23 March 2023) and flare footage (14 May 2024) courtesy of NASA/SDO and the AIA, EVE, and HMI science teams. CME footage: SOHO/LASCO (ESA &amp; NASA). Earth: <a href="https://images.nasa.gov/details/GSFC_20171208_Archive_e001788">NASA/NOAA/GSFC, Blue Marble 2012</a>. Aurora: <a href="https://images.nasa.gov/details/iss072e159172">NASA, International Space Station</a>.</p>
   <p>The particle and magnetic field animations are illustrations, not simulations. Built with GSAP and Plotly.js. <a href="https://github.com/adityapatara9-rgb/solar-wind-anomaly">Code on GitHub</a></p>
 </footer>

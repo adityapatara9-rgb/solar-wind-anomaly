@@ -16,7 +16,7 @@ from sklearn.ensemble import IsolationForest
 from src.classify import hourly_physics
 from src.dst_model import E_MIN, electric_field, predict_dst
 from src.ml_detector import anomaly_scores, features, fit_forests, threshold_for
-from src.stat_detector import K, MAD_TO_SIGMA, detect
+from src.stat_detector import JUMP_PARAMS, K, MAD_TO_SIGMA, detect, log_params
 from src.validate import load_icmes, overlaps
 
 OUT = Path("site/data")
@@ -112,6 +112,19 @@ save("metrics.json", {
     "global_intense35": valid.loc["global_k3.5", "intense_storm_recall"], "rolling_intense35": valid.loc["rolling_centered_k3.5", "intense_storm_recall"],
     "types": {t: {"n": int(r.intervals), "storm": r.share_with_storm, "chance": r.share_by_chance, "intense": r.share_with_intense_storm} for t, r in by_type.iterrows()},
 })
+
+# ---- baselines for the live panel, which runs the statistical detector and the Dst model in the browser
+def center_sigma(x):
+    return [float(x.median()), float(MAD_TO_SIGMA * (x - x.median()).abs().median())]
+
+
+logs = log_params(df)
+save("live.json", {"k": K, "e_min": E_MIN, "rmse": float(((model - df.Dst) ** 2).mean() ** 0.5),
+                   "level": {c: center_sigma(logs[c]) for c in logs}, "jump": {c: center_sigma(logs[c].diff()) for c in JUMP_PARAMS}})
+may = json.loads((OUT / "events/2024-05.json").read_text())                        # used in the text next to the live panel
+m_json = json.loads((OUT / "metrics.json").read_text())
+save("metrics.json", {**m_json, "may_model": may["values"]["model_dst"], "may_dst": may["values"]["Dst"], "model_rmse": float(((model - df.Dst) ** 2).mean() ** 0.5),
+                      "model_rmse_intense": float(((model - df.Dst)[df.Dst < -100] ** 2).mean() ** 0.5)})
 
 # ---- comparisons
 keep = ["flagged_%", "icme_recall", "icme_recall_by_chance", "storm_recall", "intense_storm_recall"]
