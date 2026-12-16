@@ -7,7 +7,7 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 export const part = (u, a, b) => ease(clamp((u - a) / (b - a)));      // progress of one part of a step
 export const fmt = {
-  plain: (v) => String(Math.round(v * 10) / 10), int: (v) => Math.round(v).toLocaleString("en-US"),
+  raw: String, plain: (v) => String(Math.round(v * 10) / 10), int: (v) => Math.round(v).toLocaleString("en-US"),
   pct: (v) => Math.round(v * 100) + "%", pct1: (v) => (v * 100).toFixed(1) + "%", times: (v) => v.toFixed(1) + "×",
 };
 const cache = {};

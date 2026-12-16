@@ -31,7 +31,7 @@ export async function explorer(cat, m) {
       for (const [bit, label, color] of [[1, "Statistics", COLORS.stat], [2, "Machine learning", COLORS.ml]]) {
         if (!(want & bit)) continue;
         const at = flag.flatMap((f, j) => (f & bit ? [j] : []));     // rings for ML, dots for statistics, so both stay visible
-        traces.push({ x: at.map((j) => x[j]), y: at.map((j) => s[k][j]), yaxis: "y" + ax, type: "scatter", mode: "markers", name: label, legendgroup: label, showlegend: i === 0, hoverinfo: "skip", marker: bit === 1 ? { color, size: long ? 3 : 5 } : { color: "rgba(0,0,0,0)", size: long ? 5 : 9, line: { color, width: 1.4 } } });
+        traces.push({ x: at.map((j) => x[j]), y: at.map((j) => s[k][j]), yaxis: "y" + ax, type: "scatter", mode: "markers", name: label, legendgroup: label, showlegend: i === 0, hoverinfo: "skip", marker: bit === 1 ? { color, size: long ? 3 : 5 } : { color: "rgba(0,0,0,0)", size: (long ? 5 : 9) / (small ? 2 : 1), line: { color, width: small ? 1 : 1.4 } } });
       }
     });
     const inside = cat.rows.filter((r) => time(r[col.end]) >= a && time(r[col.start]) <= b && (!type.value || r[col.type] === type.value) && (want === 3 || r[col.detected_by] === "both" || r[col.detected_by] === (want === 1 ? "statistical" : "isolation_forest")));
@@ -47,12 +47,13 @@ export async function explorer(cat, m) {
   const heads = [["start", "Start (UTC)"], ["end", "End (UTC)"], ["duration_h", "Hours"], ["type", "Type"], ["detected_by", "Detector"], ["max_V", "Max V"], ["max_Np", "Max Np"], ["max_Tp", "Max Tp"], ["max_B", "Max |B|"], ["min_Bz", "Min Bz"], ["min_dst", "Min Dst"], ["storm", "Storm"]];
   const label = { both: "Both", statistical: "Statistics", isolation_forest: "Machine learning" }, table = $("#t-cat"), q = $("#t-q");
   let key = "min_dst", up = true, count = 60, list = [];
-  const show = (k, v) => (v == null ? "–" : k === "start" || k === "end" ? v.slice(0, 16).replace("T", " ") : k === "type" ? `<span class="ty" style="--c:${COLORS[v]}">${v}</span>` : k === "detected_by" ? label[v] : k === "max_Tp" ? Math.round(v).toLocaleString("en-US") : v);
+  const gap = (r) => { const what = r[col.max_V] == null ? "plasma" : r[col.max_Tp] == null ? "density or temperature" : "density"; return `<abbr title="No ${what} data: instrument gap during this ${r[col.storm] === "none" ? "event" : "storm"}">–</abbr>`; };
+  const show = (k, v, r) => (v == null ? gap(r) : k === "start" || k === "end" ? v.slice(0, 16).replace("T", " ") : k === "type" ? `<span class="ty" style="--c:${COLORS[v]}">${v}</span>` : k === "detected_by" ? label[v] : k === "max_Tp" ? Math.round(v).toLocaleString("en-US") : v);
   function rows() {
     const words = q.value.toLowerCase().split(/[\s,]+/).filter(Boolean), c = col[key];
     list = cat.rows.filter((r) => { const s = (r.join(" ") + " " + label[r[col.detected_by]]).toLowerCase(); return words.every((w) => s.includes(w)); })
       .sort((a, b) => (a[c] == null) - (b[c] == null) || (a[c] < b[c] ? -1 : a[c] > b[c] ? 1 : 0) * (up ? 1 : -1));
-    table.innerHTML = `<thead><tr>${heads.map(([k, n]) => `<th aria-sort="${k === key ? (up ? "ascending" : "descending") : "none"}"><button data-k="${k}">${n}${k === key ? (up ? " ↑" : " ↓") : ""}</button></th>`).join("")}</tr></thead><tbody>${list.slice(0, count).map((r, i) => `<tr data-i="${i}" tabindex="0">${heads.map(([k]) => `<td>${show(k, r[col[k]])}</td>`).join("")}</tr>`).join("")}</tbody>`;
+    table.innerHTML = `<thead><tr>${heads.map(([k, n]) => `<th aria-sort="${k === key ? (up ? "ascending" : "descending") : "none"}"><button data-k="${k}">${n}${k === key ? (up ? " ↑" : " ↓") : ""}</button></th>`).join("")}</tr></thead><tbody>${list.slice(0, count).map((r, i) => `<tr data-i="${i}" tabindex="0">${heads.map(([k]) => `<td>${show(k, r[col[k]], r)}</td>`).join("")}</tr>`).join("")}</tbody>`;
     $("#t-n").textContent = `${list.length.toLocaleString("en-US")} events. Select a row to see it in the chart above.`; $("#t-more").hidden = count >= list.length;
   }
   q.addEventListener("input", () => { count = 60; rows(); });

@@ -319,7 +319,7 @@ export function dots(ev) {
   const t0 = time(ev.t0), n = ev.V.length, D = []; [...ev.flag].forEach((f, k) => { if (+f) D.push({ k, f: +f, j: R() - 0.5, a: R() * 6 }); });
   const first = D[0].k / n;
   return ({ c, w, h, i, u, t, enter }) => {
-    const b = box(w, h), x = (k) => lerp(b.l, b.r, k / (n - 1)), mid = h * 0.47, join = i === 0 ? 0 : i === 1 ? part(u, 0.1, 0.65) : 1, name = i === 2 ? part(u, 0.1, 0.5) : 0;
+    const b = box(w, h); b.r = Math.min(b.r, w - 30); const x = (k) => lerp(b.l, b.r, k / (n - 1)), mid = h * 0.47, join = i === 0 ? 0 : i === 1 ? part(u, 0.1, 0.65) : 1, name = i === 2 ? part(u, 0.1, 0.5) : 0;
     for (const iv of ev.intervals) {
       const a = x((time(iv.start) - t0) / HOUR - 0.5), z = x((time(iv.end) - t0) / HOUR + 0.5), H = h * 0.2 * join, col = name > 0.3 ? COLORS[iv.type] : "#c9c6d2"; if (join < 0.35) continue;
       c.globalAlpha = (join - 0.35) / 0.65; c.fillStyle = rgba(col, 0.3); c.shadowColor = col; c.shadowBlur = 30; c.beginPath(); c.roundRect(a, mid - H / 2, z - a, H, 8); c.fill(); c.shadowBlur = 0; c.strokeStyle = col; c.lineWidth = 1.4; c.stroke(); c.globalAlpha = name; if (z - a > 40 || iv.type !== "ICME") text(c, iv.type, Math.min((a + z) / 2, b.r - 44), mid - H / 2 - 14, col, 15, "center", "Inter", 600); c.globalAlpha = 1;

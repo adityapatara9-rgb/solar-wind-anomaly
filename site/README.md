@@ -16,7 +16,7 @@ To publish on GitHub Pages: push the repository, open Settings > Pages, choose "
 | `main.js` | page setup, numbers, scroll text; the title is `PROJECT_NAME` at the top |
 | `core.js` | pinned scroll scenes, canvas helpers |
 | `scenes.js` | Sun to Earth, magnetosphere, both detector explanations |
-| `timeline.js` | 30-year chart and the flight into three storms |
+| `timeline.js` | 30-year chart and the buttons that fly into three storms |
 | `explorer.js` | interactive Plotly chart and event table |
 
 ## Where each explanation graph comes from

@@ -114,7 +114,7 @@ Each `src` file with real logic has a self-check, e.g. `python -m src.classify`.
 | ML flags the same number of hours as the statistical detector | Otherwise the method that flags more hours wins automatically |
 | Isolation Forest rather than LOF or MCD | Same hours flagged: 72 % ICME recall vs 61 % (LOF) and 37 % (MCD). In LOF the hours of one long ICME are each other's neighbours and look normal |
 | Isolation Forest rather than DBSCAN | DBSCAN scores about the same (74 %), but gives no anomaly score, cannot label new data, and a 20 % change of eps moves the flagged hours between 3.7 % and 15 % |
-| Test on unseen years (build 2015–2026, apply to 1996–2014) | Combined detector: 81 % → 81 % ICME recall, so the method carries over |
+| Extra check on unseen years (the final detectors use all of 1996–2026; a separate version built on 2015–2026 only was applied to 1996–2014) | Combined detector: 81 % → 81 % ICME recall, so the method carries over |
 | Final detectors are built on all of 1996–2026 | Unsupervised: they never see ICME labels or Dst, so using all years leaks nothing |
 | **Final detector: an hour is anomalous if either detector flags it, k = 3.0** | Missing an event is worse than a false alarm. Going lower (k = 2.5) finds 92 % of ICMEs but flags 19 % of hours and chance alone gives 53 % |
 | Confidence: high = both detectors flag the same hour at least once, candidate = they never do; `detected_by` names the detector(s) | Keeps the extra detections without hiding that they are weaker: 35 % of high vs 15 % of candidate intervals contain a storm |

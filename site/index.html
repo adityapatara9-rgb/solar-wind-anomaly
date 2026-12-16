@@ -52,8 +52,8 @@
     </div>
     <div class="view sunview">
       <div class="disc" id="d-sun"><img src="assets/sun-small.webp" alt="The whole Sun in ultraviolet light"></div>
-      <div class="disc" id="d-spots"><img src="assets/sunspots.webp" loading="lazy" alt="The Sun in visible light with a very large group of sunspots, 9 May 2024"></div>
-      <div class="disc" id="d-hole"><img src="assets/coronal-hole.webp" loading="lazy" alt="The Sun in ultraviolet light with a large dark coronal hole, 23 March 2023"></div>
+      <div class="disc" id="d-spots"><img src="assets/sunspots.webp" alt="The Sun in visible light with a very large group of sunspots, 9 May 2024"></div>
+      <div class="disc" id="d-hole"><img src="assets/coronal-hole.webp" alt="The Sun in ultraviolet light with a large dark coronal hole, 23 March 2023"></div>
       <div class="ring" id="ring"></div>
     </div>
   </div>
@@ -64,12 +64,12 @@
   <div class="stage">
     <div class="copy">
       <article><h3>Solar flare</h3><p class="lead">The camera flash</p><p>Above a sunspot, magnetic field lines get twisted like rubber bands. Suddenly they snap and reconnect, and the stored energy is released in a burst of light, including X-rays.</p><p>Because it is light, it reaches Earth in about 8 minutes. Flares are graded A, B, C, M and X, each class 10 times stronger than the one before. A strong one can black out radio on Earth's day side.</p><p class="small">Real footage: an X8.7 flare on 14 May 2024.</p></article>
-      <article><h3>Coronal mass ejection</h3><p class="lead">The cannonball</p><p>A CME is not light, it is matter: billions of tonnes of hot, magnetised gas blasted into space at 300 to more than 2,000 km/s. It takes about 1 to 4 days to reach Earth.</p><p>Out in space we call it an ICME, and these cause the biggest storms in our data.</p><p class="small">Real footage: 31 August 2012, the same eruption as the first picture on this page. A disc blocks the Sun, like a hand held up to a lamp; the white ring shows its size.</p></article>
+      <article><h3>Coronal mass ejection</h3><p class="lead">The cannonball</p><p>A CME is not light, it is matter: billions of tonnes of hot, magnetised gas blasted into space at 300 to more than 2,000 km/s. It takes about 1 to 4 days to reach Earth.</p><p>Out in space we call it an ICME, and these cause the biggest storms in our data.</p><p class="small">Real footage: 31 August 2012, the same eruption as the first picture on this page. The camera hides the Sun behind a disc, like a hand held up to a lamp. We placed NASA's picture of the Sun from the same day in the middle, at its true size.</p></article>
       <article><p class="big"><em>Flare</em> = the flash, arrives in minutes.<br><em>CME</em> = the cannonball, arrives in days.</p><p>They often come together, but they are not the same thing.</p></article>
     </div>
     <div class="view films">
       <figure id="f-flare"><video muted loop playsinline preload="none" poster="assets/flare.webp" aria-label="A bright solar flare bursting at the edge of the Sun"><source src="assets/flare.webm" type="video/webm"><source src="assets/flare.mp4" type="video/mp4"></video><figcaption>Flare</figcaption></figure>
-      <figure id="f-cme"><video muted loop playsinline preload="none" poster="assets/cme.webp" aria-label="A huge bubble of gas leaving the Sun"><source src="assets/cme.webm" type="video/webm"><source src="assets/cme.mp4" type="video/mp4"></video><figcaption>CME</figcaption></figure>
+      <figure id="f-cme"><div class="reel"><video muted loop playsinline preload="none" poster="assets/cme.webp" aria-label="A huge bubble of gas leaving the Sun"><source src="assets/cme.webm" type="video/webm"><source src="assets/cme.mp4" type="video/mp4"></video><img src="assets/sun-small.webp" alt=""></div><figcaption>CME</figcaption></figure>
     </div>
   </div>
 </section>
@@ -173,7 +173,8 @@
 <section class="scene wide" id="sc-time" data-glow="none">
   <div class="stage">
     <div class="copy"></div>
-    <div class="view"><div class="panel"><canvas role="img" aria-label="Solar wind from 1996 to 2026 with detected anomalies, zooming into three storms"></canvas></div></div>
+    <div class="view"><div class="panel"><canvas role="img" aria-label="Solar wind from 1996 to 2026 with detected anomalies. Three storms can be opened with the buttons."></canvas></div></div>
+    <div class="picker"><div role="group" aria-label="Choose a storm"></div><div role="group" aria-label="Steps of this storm"></div></div>
     <div class="legend"><span style="--c:var(--stat)">Statistics</span><span style="--c:var(--ml)">Machine learning</span><span style="--c:var(--icme)">ICME</span><span style="--c:var(--sir)">SIR</span><span style="--c:var(--hss)">HSS</span><span style="--c:#777">Unclassified</span></div>
   </div>
 </section>
@@ -186,6 +187,7 @@
     <div><b data-m="n_both" data-f="int" data-count></b><span>hours flagged by both</span></div>
     <div><b data-m="n_only_ml" data-f="int" data-count></b><span>hours flagged only by machine learning</span></div>
   </div>
+  <p class="small equal">Equal by design: both detectors flag the same number of hours.</p>
   <p class="intro">They agree on <b data-m="jaccard" data-f="pct"></b> of all flagged hours. Neither one wins: they notice different things.</p>
   <div class="two">
     <figure class="panel pad"><h4 style="color:var(--stat)">Only statistics saw this</h4><canvas id="c-stat" class="mini" role="img" aria-label="Bz dropping sharply for a few hours in February 2023"></canvas><figcaption>21 February 2023. One value, Bz, drops far outside its normal band for a few hours.</figcaption></figure>
@@ -202,7 +204,7 @@
 <section class="block" data-glow="teal">
   <h2>Does it hit Earth?</h2>
   <div class="counters">
-    <div><b data-m="intense_recall" data-f="pct" data-count></b><span>of the <i data-m="intense_storms"></i> intense storms were caught</span></div>
+    <div><b data-m="intense_recall" data-f="pct" data-count></b><span>of the <i data-m="intense_storms"></i> intense storms (Dst below −100 nT) were caught</span></div>
     <div><b data-m="storm_recall" data-f="pct" data-count></b><span>of all <i data-m="storms"></i> storms (Dst below −50 nT) were caught</span></div>
     <div><b data-m="lift" data-f="times" data-count></b><span>as many storms in our events as at random times</span></div>
   </div>
@@ -210,9 +212,10 @@
   <div id="bars" class="panel pad"></div>
   <p class="verdict lit">What makes an ICME dangerous is less its speed than how long its magnetic field points south.</p>
   <div class="two hours">
-    <div class="panel pad"><h4>ICMEs without a storm</h4><div class="dots" data-n="supply_calm"></div><p><b class="num" data-m="supply_calm"></b> hour of energy flowing in</p><p class="small">Typical top speed <span data-m="v_calm"></span> km/s, <span data-m="n_icme_calm"></span> events</p></div>
-    <div class="panel pad"><h4>ICMEs with a storm</h4><div class="dots hot" data-n="supply_storm"></div><p><b class="num" data-m="supply_storm"></b> hours of energy flowing in</p><p class="small">Typical top speed <span data-m="v_storm"></span> km/s, <span data-m="n_icme_storm"></span> events</p></div>
+    <div class="panel pad"><h4>ICMEs without a storm</h4><div class="dots" data-n="supply_calm"></div><p><b class="num" data-m="supply_calm"></b> hour with V × southward Bz above <span data-m="e_min" data-f="raw"></span> mV/m</p><p class="small">Typical top speed <span data-m="v_calm"></span> km/s, <span data-m="n_icme_calm"></span> events</p></div>
+    <div class="panel pad"><h4>ICMEs with a storm</h4><div class="dots hot" data-n="supply_storm"></div><p><b class="num" data-m="supply_storm"></b> hours with V × southward Bz above <span data-m="e_min" data-f="raw"></span> mV/m</p><p class="small">Typical top speed <span data-m="v_storm"></span> km/s, <span data-m="n_icme_storm"></span> events</p></div>
   </div>
+  <p class="small">Median hours per event. Above this limit, energy from the solar wind starts to feed a storm. At the median speed of <span data-m="v_median" data-f="int"></span> km/s, it means Bz below <span data-m="bz_at_v_median"></span> nT.</p>
   <figure class="panel pad"><h4>The further south the field, the deeper the storm</h4><canvas id="c-scatter" class="mini tall" role="img" aria-label="Scatter chart: more negative Bz goes with more negative Dst"></canvas><figcaption>Every dot is one event. Left: field pointing strongly south. Down: stronger storm.</figcaption></figure>
   <p class="intro">We also checked our shocks against DONKI, the event list kept by NASA's forecasters. Of their strong shocks, with a speed jump above 100 km/s, we found <b data-m="donki_strong" data-f="pct"></b>. Of the weakest, below 25 km/s, only <b data-m="donki_weak" data-f="pct"></b>.</p>
 </section>
@@ -226,11 +229,13 @@
     <label>Detector <select id="x-det"><option value="3">Both</option><option value="1">Statistics</option><option value="2">Machine learning</option></select></label>
     <label>Event type <select id="x-type"><option value="">All</option><option>ICME</option><option>ICME candidate</option><option>SIR</option><option>HSS</option><option>Unclassified</option></select></label>
   </form>
+  <p class="small define"><b>ICME candidate:</b> not in the expert catalogue, but for at least 6 hours the gas is colder than half the temperature expected for its speed and shows one more ICME sign (low plasma beta, extra helium, or a strong, smooth field).</p>
   <div class="panel"><div id="plot"></div></div>
   <p class="small" id="x-note" role="status"></p>
   <h3>All events</h3>
   <div class="controls"><label>Search <input type="search" id="t-q" placeholder="2024-05, SIR, intense"></label><button id="t-csv">Download CSV</button><span class="small" id="t-n"></span></div>
   <div class="panel scroll"><table id="t-cat"></table></div>
+  <p class="small foot">– means instrument gap: NASA's OMNI record has no value for this quantity during the whole event.</p>
   <button id="t-more">Show more</button>
 </section>
 

@@ -14,7 +14,7 @@ import pandas as pd
 from sklearn.ensemble import IsolationForest
 
 from src.classify import hourly_physics
-from src.dst_model import electric_field, predict_dst
+from src.dst_model import E_MIN, electric_field, predict_dst
 from src.ml_detector import anomaly_scores, features, fit_forests, threshold_for
 from src.stat_detector import K, MAD_TO_SIGMA, detect
 from src.validate import load_icmes, overlaps
@@ -83,7 +83,7 @@ for name, (title, inside) in EVENTS.items():
         "notes": {"shock": stamp(shock.start), "sheath": stamp(icme.start), "cloud": stamp(icme.icme_start), "icme_end": stamp(icme.end),
                   "bz_min": stamp(inner.Bz.idxmin()), "dst_min": stamp(inner.Dst.idxmin())},
         "values": {"V": inner.V.max(), "B": inner.B.max(), "Bz": inner.Bz.min(), "Dst": inner.Dst.min(), "Np": inner.Np.max(),
-                   "energy_hours": int((e_field[iv.start:iv.end] > 0.49).sum()), "model_dst": round(model[iv.start:iv.end].min())}})
+                   "energy_hours": int((e_field[iv.start:iv.end] > E_MIN).sum()), "model_dst": round(model[iv.start:iv.end].min())}})
 
 # ---- headline numbers
 sens = pd.read_csv("results/threshold_sensitivity.csv")
@@ -104,6 +104,7 @@ save("metrics.json", {
     "n_both": int(both.sum()), "n_only_stat": int((flags.statistical & ~both).sum()), "n_only_ml": int((flags.isolation_forest & ~both).sum()),
     "jaccard": both.sum() / flags.any(axis=1).sum(),
     "supply_storm": why.loc[("ICME", True), "hours_of_supply"], "supply_calm": why.loc[("ICME", False), "hours_of_supply"],
+    "e_min": E_MIN, "v_median": df.V.median(), "bz_at_v_median": -E_MIN * 1e3 / df.V.median(),      # E = V x southward Bz
     "v_storm": why.loc[("ICME", True), "max_V"], "v_calm": why.loc[("ICME", False), "max_V"],
     "n_icme_storm": int(why.loc[("ICME", True), "intervals"]), "n_icme_calm": int(why.loc[("ICME", False), "intervals"]),
     "model_corr": model[ok].corr(df.Dst[ok]), "donki_strong": donki.loc["> 100", "found_as_shock"], "donki_weak": donki.loc["< 25 km/s", "found_as_shock"],

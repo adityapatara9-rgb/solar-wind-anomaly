@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from src.dst_model import electric_field, predict_dst
+from src.dst_model import E_MIN, electric_field, predict_dst
 from src.eda import BLUE, INK, style
 from src.geomagnetic import add_min_dst
 
@@ -19,7 +19,7 @@ print(f"all {len(both)} hours: correlation {both.model.corr(both.observed):.3f},
 
 # same time window as the observed minimum
 cat["model_min_dst"] = add_min_dst(cat, model).min_dst
-cat["hours_of_supply"] = [(e[s:t] > 0.49).sum() for s, t in zip(cat.start, cat.end)]
+cat["hours_of_supply"] = [(e[s:t] > E_MIN).sum() for s, t in zip(cat.start, cat.end)]
 cat["max_E"] = [e[s:t].max() for s, t in zip(cat.start, cat.end)]
 cat = cat.dropna(subset=["model_min_dst"])
 storm, predicted = cat.min_dst < -50, cat.model_min_dst < -50

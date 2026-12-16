@@ -31,15 +31,15 @@ const algos = comparison.algorithms.filter((a) => names[a.algorithm] || a.algori
 const dbscan = algos.filter((a) => a.algorithm.startsWith("dbscan"));
 const row = (cells, cls = "") => `<tr class="${cls}">${cells.map((c, i) => `<td class="${i ? "r" : ""}">${c}</td>`).join("")}</tr>`;
 const head = (cells) => `<tr>${cells.map((c, i) => `<th class="${i ? "r" : ""}">${c}</th>`).join("")}</tr>`;
-const heads = ["Hours flagged", "ICMEs caught", "ICMEs by chance", "Storms caught", "Intense storms caught"];
+const heads = ["Hours flagged", "ICMEs caught", "If flags were random", "Storms caught", "Intense storms caught"];
 const cells = (a) => [fmt.pct1(a["flagged_%"] / 100), fmt.pct(a.icme_recall), fmt.pct(a.icme_recall_by_chance), fmt.pct(a.storm_recall), fmt.pct(a.intense_storm_recall)];
 $("#t-algo").innerHTML = head(["Method", ...heads]) +
   algos.filter((a) => !a.algorithm.startsWith("dbscan") || a === dbscan[0])
     .map((a) => row([names[a.algorithm] || "DBSCAN", ...cells(a)], a.algorithm === "isolation_forest" ? "pick" : "")).join("");
-$("#t-k").innerHTML = head(["Cut-off", ...heads]) + comparison.thresholds.map((a) => row(["|z| > " + a.k.toFixed(1), ...cells(a)], a.k === m.k ? "pick" : "")).join("");
+$("#t-k").innerHTML = head(["Cut-off", ...heads]) + comparison.thresholds.map((a) => row(["|z| > " + a.k.toFixed(1) + (a.k === m.k ? ' <span class="choice">our choice</span>' : ""), ...cells(a)], a.k === m.k ? "pick" : "")).join("");
 $("#best").textContent = `Best choice: both detectors together. They catch ${fmt.pct(m.icme_recall)} of ICMEs and every one of the ${m.intense_storms} intense storms.`;
 const [seen, unseen] = ["2015", "1996"].map((y) => comparison.unseen.find((r) => r.period.startsWith(y) && r.detector === "either"));
-$("#unseen").textContent = `We built both detectors using only 2015 to 2026, then ran them unchanged on 1996 to 2014. They caught ${fmt.pct(seen.icme_recall)} of ICMEs in the years they were built on, and ${fmt.pct(unseen.icme_recall)} in the years they had never seen.`;
+$("#unseen").textContent = `Our final detectors use all ${m.years} years. As an extra check, we also built a separate version using only 2015 to 2026 and ran it unchanged on 1996 to 2014. It caught ${fmt.pct(seen.icme_recall)} of ICMEs in the years it was built on, and ${fmt.pct(unseen.icme_recall)} in the years it had never seen. The final detectors, built on all years, catch ${fmt.pct(m.icme_recall)}, so the numbers differ slightly.`;
 
 $("#bars").innerHTML = ["ICME", "SIR", "HSS", "Unclassified"].map((t) => {
   const r = m.types[t];
@@ -106,7 +106,7 @@ $("#n-odd").textContent = game.odd + " questions"; $("#n-norm").textContent = ga
 game.draw.total = m.n_both + m.n_only_ml;
 new Scene($("#sc-ml"), game.draw);
 new Scene($("#sc-dots"), dots(e24));
-const story = await timeline([e15, e17, e24], catalogue, m, $("#sc-time .copy"));
+const story = await timeline([e15, e17, e24], catalogue, m, $("#sc-time"));
 new Scene($("#sc-time"), story);
 
 /* ---------- small charts ---------- */

@@ -6,6 +6,8 @@ The constants are the published ones, nothing is fitted to our data. Observed Ds
 import numpy as np
 import pandas as pd
 
+E_MIN = 0.49          # mV/m; below this no energy gets in (published constant)
+
 
 def electric_field(df):
     """V x southward Bz in mV/m: the energy supply. Zero when Bz points north."""
@@ -17,7 +19,7 @@ def predict_dst(df):
     e = electric_field(df)
     ring = np.zeros(len(df))                                  # Dst*, the ring current part, starts from quiet
     for i, x in enumerate(e.fillna(0).to_numpy()[:-1]):       # missing hours: no supply, only recovery
-        supply = -4.4 * (x - 0.49) if x > 0.49 else 0.0
+        supply = -4.4 * (x - E_MIN) if x > E_MIN else 0.0
         recovery_h = 2.40 * np.exp(9.74 / (4.69 + x))
         ring[i + 1] = ring[i] + supply - ring[i] / recovery_h
     dst = pd.Series(ring, df.index) + 7.26 * np.sqrt(df.Pdyn) - 11      # add the push of solar wind pressure
