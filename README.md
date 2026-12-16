@@ -12,7 +12,8 @@ Finding unusual solar wind intervals in hourly OMNI data (1996–2026) with stat
 - [x] Final combined detector on 1996–2026
 - [x] Catalogue of 2301 anomalous intervals, classified (ICME / SIR / HSS) and linked to Dst
 - [x] Case studies
-- [ ] Report, Streamlit app
+- [x] Website (HELIOSTORM) with an interactive explorer
+- [ ] Report
 
 ## Main results
 
@@ -52,6 +53,8 @@ python step6_catalogue.py            # catalogue, classification, storms by type
 python step7_case_studies.py         # plots of four events
 python step8_dst_model.py            # physics model: why do some anomalies cause storms?
 python step9_nasa_donki.py           # comparison with NASA's DONKI event database
+python export_site_data.py           # data for the website
+python -m http.server 8601 --directory site    # website at http://localhost:8601, see site/README.md
 ```
 
 ## Layout

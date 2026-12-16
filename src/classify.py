@@ -29,20 +29,35 @@ def hourly_physics(df):
     return out
 
 
-def is_sir(w, p):
+def sir_checks(w, p):
     """w, p: data and physics from 1 day before the interval to 1 day after it."""
     if w.V.isna().all() or w.Np.isna().all() or p.pressure.isna().all():
-        return False
+        return [("Enough data", "no", "yes", False)]
     v_peak = w.V.idxmax()
-    before = w[:v_peak]
-    v_min = before.V.idxmin()
-    rise = before[v_min:]
-    if w.V.max() - before.V.min() < 100 or rise.Np.isna().all():
-        return False
-    np_peak = rise.Np.idxmax()
-    heated = w.Tp[v_peak - pd.Timedelta("6h"):v_peak + pd.Timedelta("6h")].median() > 1.5 * w.Tp[v_min - pd.Timedelta("6h"):v_min + pd.Timedelta("6h")].median()
-    piled_up = p.pressure[v_min:v_peak].max() > 2 * p.pressure.median()
-    return bool(np_peak < v_peak and heated and piled_up)
+    v_min = w.V[:v_peak].idxmin()
+    rise = w.V.max() - w.V[v_min]
+    density = w.Np[v_min:v_peak]
+    lead = (v_peak - density.idxmax()) / pd.Timedelta("1h") if density.notna().any() else 0
+    around = lambda t: w.Tp[t - pd.Timedelta("6h"):t + pd.Timedelta("6h")].median()
+    heating = around(v_peak) / around(v_min)
+    pile_up = p.pressure[v_min:v_peak].max() / p.pressure.median()
+    return [("Speed rises", f"{rise:.0f} km/s", "at least 100 km/s", bool(rise >= 100)),
+            ("Density peaks before speed", f"{lead:.0f} h before", "before", bool(lead > 0)),
+            ("Plasma is heated", f"x {heating:.1f}", "more than x 1.5", bool(heating > 1.5)),
+            ("Pressure piles up", f"x {pile_up:.1f}", "more than x 2", bool(pile_up > 2))]
+
+
+def checks(start, end, df, phys):
+    """Every rule of every type for one interval: {type: [(check, measured, needed, passed), ...]}, in order of priority."""
+    w, p = df[start:end], phys[start:end]
+    around = slice(start - DAY, end + DAY)
+    cold = int(p.icme_like.sum())
+    return {
+        "ICME candidate": [("Hours with cold plasma and one more ICME sign", f"{cold} h", "at least 6 h", cold >= 6)],
+        "SIR": sir_checks(df[around], phys[around]),
+        "HSS": [("Fast wind (median speed)", f"{w.V.median():.0f} km/s", "at least 500 km/s", bool(w.V.median() >= 500)),
+                ("Not cold (Tp / expected Tp)", f"{p.t_ratio.median():.2f}", "at least 0.5", bool(p.t_ratio.median() >= 0.5))],
+    }
 
 
 def classify(iv, df, icmes=None):
@@ -51,19 +66,8 @@ def classify(iv, df, icmes=None):
     in_catalogue = overlaps(iv, icmes).any(axis=1) if icmes is not None else np.zeros(len(iv), bool)
     kinds, shocks = [], []
     for s, e, known in zip(iv.start, iv.end, in_catalogue):
-        w, p = df[s:e], phys[s:e]
-        around = slice(s - DAY, e + DAY)
-        if known:
-            kind = "ICME"
-        elif p.icme_like.sum() >= 6:
-            kind = "ICME candidate"
-        elif is_sir(df[around], phys[around]):
-            kind = "SIR"
-        elif w.V.median() >= 500 and p.t_ratio.median() >= 0.5:
-            kind = "HSS"
-        else:
-            kind = "Unclassified"
-        kinds.append(kind)
+        passed = [kind for kind, rules in checks(s, e, df, phys).items() if all(r[3] for r in rules)]
+        kinds.append("ICME" if known else (passed + ["Unclassified"])[0])
         shocks.append(bool(phys.shock_like[s - pd.Timedelta("2h"):e].any()))
     return iv.assign(type=kinds, shock=shocks)
 
