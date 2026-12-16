@@ -2,6 +2,7 @@
 
 Finding unusual solar wind intervals in hourly OMNI data (1996–2026) with statistical and machine-learning methods, classifying them (ICME / HSS / SIR / shock) and checking which ones caused geomagnetic storms (Dst).
 
+**Live website (HELIOSTORM):** https://adityapatara9-rgb.github.io/solar-wind-anomaly/
 
 ## Status
 
