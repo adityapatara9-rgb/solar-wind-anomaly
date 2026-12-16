@@ -15,7 +15,7 @@ export async function timeline(events, catalogue, m, el) {
   /* ---- the story ---- */
   const steps = [
     { h: `${m.years} years of solar wind`, p: "Every line is one measurement, from 1996 to 2026. The slow waves follow the Sun's 11-year cycle.", v: full, build: true },
-    { h: "Our detectors at work", p: "The two strips on top show what each detector flagged. The coloured dots mark the same moments on the curves.", v: full, flags: true },
+    { h: "My detectors at work", p: "The two strips on top show what each detector flagged. The coloured dots mark the same moments on the curves.", v: full, flags: true },
     { h: `${m.intervals.toLocaleString("en-US")} unusual events`, p: "Flagged hours join into events, coloured by what caused them. Red ones come from eruptions on the Sun.", v: full, flags: true, bands: true },
     { h: "Fly into a storm", p: "Pick one to see it hour by hour, or keep scrolling.", v: full, flags: true, bands: true },
   ];

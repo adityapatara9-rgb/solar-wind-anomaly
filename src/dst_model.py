@@ -14,10 +14,12 @@ def electric_field(df):
     return df.V * (-df.Bz).clip(lower=0) * 1e-3
 
 
-def predict_dst(df):
-    """Dst of each hour from the solar wind of the hours before it. NaN where the solar wind data is missing."""
+def predict_dst(df, start=0.0):
+    """Dst of each hour from the solar wind of the hours before it. NaN where the solar wind data is missing.
+    start: ring current of the first hour, 0 = quiet."""
     e = electric_field(df)
-    ring = np.zeros(len(df))                                  # Dst*, the ring current part, starts from quiet
+    ring = np.zeros(len(df))                                  # Dst*, the ring current part
+    ring[0] = start
     for i, x in enumerate(e.fillna(0).to_numpy()[:-1]):       # missing hours: no supply, only recovery
         supply = -4.4 * (x - E_MIN) if x > E_MIN else 0.0
         recovery_h = 2.40 * np.exp(9.74 / (4.69 + x))

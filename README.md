@@ -32,7 +32,7 @@ The final detector catches 80 % of catalogue ICMEs, 79 % of storms and all 124 i
 
 **Check against NASA's DONKI database (2010–2026).** 88 % of shocks with a speed jump above 100 km/s are found as shocks, but only 12 % of those below 25 km/s. Every NASA shock followed by an intense storm falls within 24 h of one of our anomalies. Four of our ICME candidates, which are not in the ICME catalogue, follow a shock that NASA links to a CME.
 
-**Live panel.** The website section "Right now" runs the statistical detector and the Dst model, with the same baselines and constants, on the last 24 hours of NOAA real-time data. Nothing is fitted to live data. The warning time is short, about an hour, because the wind is measured 1.5 million km before Earth. It is less accurate than the results above: the data is raw, the arrival time is estimated as distance / speed (OMNI uses a more careful method), the spacecraft disagree with each other, the model underestimates big storms, and Isolation Forest does not run there. How often the live version is right has not been measured.
+**Live panel.** The website section "Right now" (and `step10_live.py` in the terminal) runs the statistical detector and the Dst model, with the same baselines and constants, on the last 24 hours of NOAA real-time data. Nothing is fitted to live data. The warning time is short, about an hour, because the wind is measured 1.5 million km before Earth. It is less accurate than the results above: the data is raw, the arrival time is estimated as distance / speed (OMNI uses a more careful method), the spacecraft disagree with each other, the model underestimates big storms, and Isolation Forest does not run there. How often the live version is right has not been measured.
 
 ## Data
 
@@ -56,6 +56,7 @@ python step6_catalogue.py            # catalogue, classification, storms by type
 python step7_case_studies.py         # plots of four events
 python step8_dst_model.py            # physics model: why do some anomalies cause storms?
 python step9_nasa_donki.py           # comparison with NASA's DONKI event database
+python step10_live.py                # is the solar wind unusual right now? (NOAA real-time data)
 python export_site_data.py           # data for the website
 python -m http.server 8601 --directory site    # website at http://localhost:8601, see site/README.md
 ```

@@ -26,8 +26,8 @@
       <p class="beside">The Sun never stops blowing. It sends out a constant stream of charged particles called the solar wind, about 400 km every second.</p>
       <p class="beside">Sometimes the Sun throws something much bigger at us: a storm.</p>
       <p class="beside">When these storms hit Earth, they can damage satellites, disturb GPS and radio, and even overload power grids.</p>
-      <p class="beside">Spacecraft between the Sun and Earth have recorded the solar wind for decades. Our <span data-m="years"></span> years hold <span data-m="hours" data-f="int"></span> hours, far too many for a person to check by hand.</p>
-      <p class="beside">So we built a system that finds the unusual moments automatically, works out what caused them, and checks whether they disturbed Earth.</p>
+      <p class="beside">Spacecraft between the Sun and Earth have recorded the solar wind for decades. These <span data-m="years"></span> years hold <span data-m="hours" data-f="int"></span> hours, far too many for a person to check by hand.</p>
+      <p class="beside">So I built a system that finds the unusual moments automatically, works out what caused them, and checks whether they disturbed Earth.</p>
     </div>
     <span class="cue">Scroll</span>
   </div>
@@ -64,7 +64,7 @@
   <div class="stage">
     <div class="copy">
       <article><h3>Solar flare</h3><p class="lead">The camera flash</p><p>Above a sunspot, magnetic field lines get twisted like rubber bands. Suddenly they snap and reconnect, and the stored energy is released in a burst of light, including X-rays.</p><p>Because it is light, it reaches Earth in about 8 minutes. Flares are graded A, B, C, M and X, each class 10 times stronger than the one before. A strong one can black out radio on Earth's day side.</p><p class="small">Real footage: an X8.7 flare on 14 May 2024.</p></article>
-      <article><h3>Coronal mass ejection</h3><p class="lead">The cannonball</p><p>A CME is not light, it is matter: billions of tonnes of hot, magnetised gas blasted into space at 300 to more than 2,000 km/s. It takes about 1 to 4 days to reach Earth.</p><p>Out in space we call it an ICME, and these cause the biggest storms in our data.</p><p class="small">Real footage: 31 August 2012, the same eruption as the first picture on this page. The camera hides the Sun behind a disc, like a hand held up to a lamp. We placed NASA's picture of the Sun from the same day in the middle, at its true size, and added the glow around it.</p></article>
+      <article><h3>Coronal mass ejection</h3><p class="lead">The cannonball</p><p>A CME is not light, it is matter: billions of tonnes of hot, magnetised gas blasted into space at 300 to more than 2,000 km/s. It takes about 1 to 4 days to reach Earth.</p><p>Out in space it is called an ICME, and these cause the biggest storms in my data.</p><p class="small">Real footage: 31 August 2012, the same eruption as the first picture on this page. The camera hides the Sun behind a disc, like a hand held up to a lamp. I placed NASA's picture of the Sun from the same day in the middle, at its true size, and added the glow around it.</p></article>
       <article><p class="big"><em>Flare</em> = the flash, arrives in minutes.<br><em>CME</em> = the cannonball, arrives in days.</p><p>They often come together, but they are not the same thing.</p></article>
     </div>
     <div class="view films">
@@ -79,7 +79,7 @@
   <div class="stage">
     <div class="view"><canvas role="img" aria-label="Animated particles streaming from the Sun to Earth, changing into four kinds of disturbance"></canvas></div>
     <div class="copy">
-      <article><h2>The journey to Earth</h2><p>Spacecraft 1.5 million km from Earth measure the wind up to about an hour before it reaches us. That is where our data comes from: NASA's OMNI record.</p></article>
+      <article><h2>The journey to Earth</h2><p>Spacecraft 1.5 million km from Earth measure the wind up to about an hour before it reaches us. That is where my data comes from: NASA's OMNI record.</p></article>
       <article><h3 style="color:var(--icme)">ICME</h3><p>A giant cloud from a CME: often cold for its speed, with a smooth, strong magnetic field.</p></article>
       <article><h3 style="color:var(--sir)">SIR, stream interaction region</h3><p>Fast wind catching up with slow wind ahead of it, like a traffic jam on a highway. Gas and magnetic field pile up.</p></article>
       <article><h3 style="color:var(--hss)">HSS, high-speed stream</h3><p>The fast, hot, thin wind from a coronal hole that follows the jam.</p></article>
@@ -94,7 +94,7 @@
     <div class="view"><canvas role="img" aria-label="Earth inside its magnetic field, pushed by the solar wind, with aurora and a storm gauge"></canvas></div>
     <div class="copy">
       <article><h2>Earth's shield</h2><p>Earth's magnetic field is an invisible shield that steers the solar wind around us. The wind squeezes it on the day side and stretches it into a long tail on the night side.</p></article>
-      <article><h3>The door opens</h3><p>When the wind's own magnetic field points south, we call it <b>Bz negative</b>. It then links up with Earth's field, like two magnets snapping together. Energy pours in.</p></article>
+      <article><h3>The door opens</h3><p>When the wind's own magnetic field points south, it is called <b>Bz negative</b>. It then links up with Earth's field, like two magnets snapping together. Energy pours in.</p></article>
       <article><h3>Aurora</h3><p>Particles race down to the poles and make the air glow: green and red from oxygen, blue and purple from nitrogen.</p></article>
       <article><h3>Dst, the storm meter</h3><p>One number tells how hard Earth was hit. On a calm day it sits near 0. Below −50 nT is a moderate storm, below −100 nT an intense one.</p><p class="small">The meter replays the real storm of March 2015.</p></article>
     </div>
@@ -103,18 +103,18 @@
 <section class="photo" data-glow="teal"><img src="assets/aurora.webp" loading="lazy" alt="Green and red aurora above Earth, photographed from the International Space Station"><p class="lit">This is what that energy looks like from space.</p></section>
 
 <!-- 6 statistics -->
-<section class="text head" data-glow="none"><h2>How we find anomalies</h2><p class="lit">We built two detectors. The first looks at one measurement at a time. The second looks at all of them together.</p></section>
+<section class="text head" data-glow="none"><h2>How I find anomalies</h2><p class="lit">I built two detectors. The first looks at one measurement at a time. The second looks at all of them together.</p></section>
 <section class="scene" id="sc-stat" data-glow="none">
   <div class="stage">
     <div class="copy">
-      <article><span class="tag stat">Detector 1: statistics</span><h3>Every hour is a student</h3><p>Think of every hour of data as a student in a class. We want to find the students who are unusual.</p><p class="small">This is the real solar wind speed in September 2017.</p></article>
-      <article><h3>Average or middle?</h3><p>If a 2.5-metre-tall person walks into a classroom, the average height jumps, but the middle student, the <b>median</b>, barely changes.</p><p>Storms are exactly those giants. So we use the median: one storm can't fool it.</p><p class="small">On the right are eight real hours of solar wind: seven from 7 September 2017, then the peak of the storm that followed.</p></article>
-      <article><h3>Normal compared with what?</h3><p>We tested two ideas. Compare each hour with the 27 days around it, one turn of the Sun. Or compare it with all <span data-m="years"></span> years.</p><p>In a stormy month, the 27-day "normal" becomes stormy too, and hides the storm. With our first cut-off of 3.5, it caught <span data-m="rolling_intense35" data-f="pct"></span> of the intense storms. The <span data-m="years"></span>-year version caught <span data-m="global_intense35" data-f="pct"></span>, so we chose that one.</p></article>
+      <article><span class="tag stat">Detector 1: statistics</span><h3>Every hour is a student</h3><p>Think of every hour of data as a student in a class. I want to find the students who are unusual.</p><p class="small">This is the real solar wind speed in September 2017.</p></article>
+      <article><h3>Average or middle?</h3><p>If a 2.5-metre-tall person walks into a classroom, the average height jumps, but the middle student, the <b>median</b>, barely changes.</p><p>Storms are exactly those giants. So I use the median: one storm can't fool it.</p><p class="small">On the right are eight real hours of solar wind: seven from 7 September 2017, then the peak of the storm that followed.</p></article>
+      <article><h3>Normal compared with what?</h3><p>I tested two ideas. Compare each hour with the 27 days around it, one turn of the Sun. Or compare it with all <span data-m="years"></span> years.</p><p>In a stormy month, the 27-day "normal" becomes stormy too, and hides the storm. With my first cut-off of 3.5, it caught <span data-m="rolling_intense35" data-f="pct"></span> of the intense storms. The <span data-m="years"></span>-year version caught <span data-m="global_intense35" data-f="pct"></span>, so I chose that one.</p></article>
       <article><h3>The normal zone</h3><p>The band shows what is normal. Its width comes from the typical spread, the <b>MAD</b>: the median distance from the median.</p></article>
       <article><h3>The whole test in one line</h3><p class="formula" id="f-stat"><span>z =</span> <mark>(x − median)</mark> <span>÷</span> <mark>(1.4826 × MAD)</mark><br><span>unusual if</span> <mark>|z| &gt; <i data-m="k"></i></mark></p><ul class="explain"><li>how far this hour is from normal</li><li>measured in "normal steps"</li><li>more than <span data-m="k"></span> steps away is unusual</li></ul><p class="small">1.4826 is a constant that puts MAD on the same scale as a standard deviation.</p></article>
-      <article><h3>Flag!</h3><p>Every hour outside the band gets a flag. We do this for speed, density, temperature, field strength and Bz.</p></article>
+      <article><h3>Flag!</h3><p>Every hour outside the band gets a flag. I do this for speed, density, temperature, field strength and Bz.</p></article>
       <article><h3>A fair test for lopsided data</h3><p>Density, temperature and field strength have a few huge values. Taking the logarithm squeezes big numbers, so high and low values get the same fair test.</p></article>
-      <article><h3>Catching the jump</h3><p>Sometimes speed, density and field strength all jump up in the same hour. That is the mark of a shock. We run the same test on hour-to-hour changes, and flag when all three jump together.</p><p class="small">Real data: the shock of 17 March 2015.</p></article>
+      <article><h3>Catching the jump</h3><p>Sometimes speed, density and field strength all jump up in the same hour. That is the mark of a shock. I run the same test on hour-to-hour changes, and flag when all three jump together.</p><p class="small">Real data: the shock of 17 March 2015.</p></article>
     </div>
     <div class="view"><div class="panel"><canvas role="img" aria-label="Animated chart explaining the statistical detector"></canvas></div></div>
   </div>
@@ -123,9 +123,9 @@
   <h3>Why not other statistical methods?</h3>
   <div class="grid4">
     <div class="card rise"><b>Average and standard deviation</b><span>A big storm inflates both, and so hides itself.</span></div>
-    <div class="card rise"><b>27-day moving baseline</b><span>Around big storms, "normal" rises with the activity. We tested it: it did worse.</span></div>
+    <div class="card rise"><b>27-day moving baseline</b><span>Around big storms, "normal" rises with the activity. I tested it: it did worse.</span></div>
     <div class="card rise"><b>Fixed percentiles</b><span>Decides in advance how many anomalies exist.</span></div>
-    <div class="card rise"><b>Quartile (IQR) fences</b><span>After the logarithm it is almost the same test as ours. We tried it and got similar results.</span></div>
+    <div class="card rise"><b>Quartile (IQR) fences</b><span>After the logarithm it is almost the same test as mine. I tried it and got similar results.</span></div>
   </div>
 </section>
 
@@ -133,12 +133,12 @@
 <section class="scene" id="sc-ml" data-glow="none">
   <div class="stage">
     <div class="copy">
-      <article><span class="tag ml">Detector 2: machine learning</span><h3>Why do we need it?</h3><p>Look at this real hour from 13 May 2024. Its speed is not unusual. Its temperature is not unusual. Our statistical test saw nothing.</p><p>But fast <b>and</b> this cold? That combination almost never happens. It is the fingerprint of an ICME. Looking at everything together catches it.</p></article>
-      <article><h3>A game of 20 questions</h3><p>We ask random questions: "Is the speed above 500?", "Is it colder than this?" Each one splits the group in two. The method is called <b>Isolation Forest</b>.</p></article>
-      <article><h3>The race</h3><p>How many questions until a point is alone? Our trees stop after 8. In this real tree the strange hour was alone after <b id="n-odd"></b>. The ordinary hour was still in a crowd of <b id="n-norm"></b>.</p><p class="big2">Fewer questions = more unusual.</p></article>
-      <article><h3>The forest</h3><p>One random game could be lucky. So 200 "trees" each play their own game, and we average the result. To be safe we repeat the whole forest 5 times.</p><p class="small">These are the first 60 trees of our final forest, drawn from the fitted model.</p></article>
+      <article><span class="tag ml">Detector 2: machine learning</span><h3>Why is it needed?</h3><p>Look at this real hour from 13 May 2024. Its speed is not unusual. Its temperature is not unusual. My statistical test saw nothing.</p><p>But fast <b>and</b> this cold? That combination almost never happens. It is the fingerprint of an ICME. Looking at everything together catches it.</p></article>
+      <article><h3>A game of 20 questions</h3><p>I ask random questions: "Is the speed above 500?", "Is it colder than this?" Each one splits the group in two. The method is called <b>Isolation Forest</b>.</p></article>
+      <article><h3>The race</h3><p>How many questions until a point is alone? My trees stop after 8. In this real tree the strange hour was alone after <b id="n-odd"></b>. The ordinary hour was still in a crowd of <b id="n-norm"></b>.</p><p class="big2">Fewer questions = more unusual.</p></article>
+      <article><h3>The forest</h3><p>One random game could be lucky. So 200 "trees" each play their own game, and I average the result. To be safe I repeat the whole forest 5 times.</p><p class="small">These are the first 60 trees of my final forest, drawn from the fitted model.</p></article>
       <article><h3>The score</h3><p class="formula" id="f-ml"><span>score = 2</span><sup>− <mark>average questions</mark> ÷ <mark>c(n)</mark></sup></p><ul class="explain"><li>few questions: score close to 1, unusual</li><li>c(n): what you would expect for a group of n points</li></ul></article>
-      <article><h3>No answer key</h3><p>Nobody has a correct label for every hour; event lists are incomplete. So the model finds unusual patterns on its own. This is called <b>unsupervised learning</b>.</p><p>It also keeps us honest: the model never sees the lists we use to check it.</p></article>
+      <article><h3>No answer key</h3><p>Nobody has a correct label for every hour; event lists are incomplete. So the model finds unusual patterns on its own. This is called <b>unsupervised learning</b>.</p><p>It also keeps the test honest: the model never sees the lists I use to check it.</p></article>
       <article><h3>A fair match</h3><p>Both detectors must flag exactly the same number of hours. Otherwise the one that flags more would win automatically.</p></article>
     </div>
     <div class="view"><div class="panel"><canvas role="img" aria-label="Animated chart explaining Isolation Forest"></canvas></div></div>
@@ -146,13 +146,13 @@
 </section>
 <section class="block" data-glow="none">
   <h3>Why Isolation Forest and not another model?</h3>
-  <p class="intro">We gave every method the same data and the same number of flags, then counted what each one caught.</p>
+  <p class="intro">I gave every method the same data and the same number of flags, then counted what each one caught.</p>
   <div class="panel pad"><table id="t-algo"></table></div>
   <div class="grid4">
     <div class="card rise"><b>LOF</b><span>The many hours of one storm are each other's neighbours, so they look like their own normal crowd.</span></div>
     <div class="card rise"><b>MCD</b><span>Draws one oval around "normal". The solar wind does not fit one oval.</span></div>
     <div class="card rise"><b>DBSCAN</b><span>Did about as well. But it gives no score, cannot judge new data, and one setting changes everything.</span></div>
-    <div class="card rise"><b>Supervised or deep learning</b><span>Supervised models would copy an incomplete answer key. Deep networks are harder to explain, and we have only 10 features.</span></div>
+    <div class="card rise"><b>Supervised or deep learning</b><span>Supervised models would copy an incomplete answer key. Deep networks are harder to explain, and there are only 10 features.</span></div>
   </div>
   <p class="verdict lit" id="best"></p>
 </section>
@@ -193,8 +193,8 @@
     <figure class="panel pad"><h4 style="color:var(--stat)">Only statistics saw this</h4><canvas id="c-stat" class="mini" role="img" aria-label="Bz dropping sharply for a few hours in February 2023"></canvas><figcaption>21 February 2023. One value, Bz, drops far outside its normal band for a few hours.</figcaption></figure>
     <figure class="panel pad"><h4 style="color:var(--ml)">Only machine learning saw this</h4><canvas id="c-ml" class="mini" role="img" aria-label="Temperature far below the expected value in January 2005"></canvas><figcaption>31 January 2005. An ICME where no single value crosses its limit, but the plasma is far too cold for its speed.</figcaption></figure>
   </div>
-  <h3>So we use both</h3>
-  <p class="intro">An hour counts as unusual if either detector flags it. Missing a storm is worse than a false alarm, so we set the cut-off low. Going even lower finds more, but soon almost everything looks unusual.</p>
+  <h3>So I use both</h3>
+  <p class="intro">An hour counts as unusual if either detector flags it. Missing a storm is worse than a false alarm, so I set the cut-off low. Going even lower finds more, but soon almost everything looks unusual.</p>
   <div class="panel pad"><table id="t-k"></table></div>
   <h3>Does it work on years it has never seen?</h3>
   <p class="intro" id="unseen"></p>
@@ -206,7 +206,7 @@
   <div class="counters">
     <div><b data-m="intense_recall" data-f="pct" data-count></b><span>of the <i data-m="intense_storms"></i> intense storms (Dst below −100 nT) were caught</span></div>
     <div><b data-m="storm_recall" data-f="pct" data-count></b><span>of all <i data-m="storms"></i> storms (Dst below −50 nT) were caught</span></div>
-    <div><b data-m="lift" data-f="times" data-count></b><span>as many storms in our events as at random times</span></div>
+    <div><b data-m="lift" data-f="times" data-count></b><span>as many storms in my events as at random times</span></div>
   </div>
   <h3>Which kind brings storms?</h3>
   <div id="bars" class="panel pad"></div>
@@ -217,13 +217,13 @@
   </div>
   <p class="small">Median hours per event. Above this limit, energy from the solar wind starts to feed a storm. At the median speed of <span data-m="v_median" data-f="int"></span> km/s, it means Bz below <span data-m="bz_at_v_median"></span> nT.</p>
   <figure class="panel pad"><h4>The further south the field, the deeper the storm</h4><canvas id="c-scatter" class="mini tall" role="img" aria-label="Scatter chart: more negative Bz goes with more negative Dst"></canvas><figcaption>Every dot is one event. Left: field pointing strongly south. Down: stronger storm.</figcaption></figure>
-  <p class="intro">We also checked our shocks against DONKI, the event list kept by NASA's forecasters. Of their strong shocks, with a speed jump above 100 km/s, we found <b data-m="donki_strong" data-f="pct"></b>. Of the weakest, below 25 km/s, only <b data-m="donki_weak" data-f="pct"></b>.</p>
+  <p class="intro">I also checked my shocks against DONKI, the event list kept by NASA's forecasters. Of their strong shocks, with a speed jump above 100 km/s, I found <b data-m="donki_strong" data-f="pct"></b>. Of the weakest, below 25 km/s, only <b data-m="donki_weak" data-f="pct"></b>.</p>
 </section>
 
 <!-- live -->
 <section class="block" id="live" data-glow="blue">
   <h2>Right now</h2>
-  <p class="intro">Everything above looked at the past. Here the same statistical detector and the same Dst model run, unchanged, on live data from NOAA. The spacecraft sits ahead of Earth, so it feels the wind up to about an hour before we do. That gives a short warning.</p>
+  <p class="intro">Everything above looked at the past. Here the same statistical detector and the same Dst model run, unchanged, on live data from NOAA. The spacecraft sits ahead of Earth, so it feels the wind up to about an hour before Earth does. That gives a short warning.</p>
   <div id="live-box" hidden>
     <div class="two">
       <div class="panel pad"><h4>Solar wind</h4><b class="num" id="live-state"></b><p class="small" id="live-why"></p></div>
@@ -235,12 +235,12 @@
   <p class="small" id="live-note" role="status">Loading live data…</p>
   <h3>Why is live less accurate?</h3>
   <ul class="plain">
-    <li><b>Raw data.</b> The percentages above come from NASA's checked OMNI record. Live data can have gaps, spikes and small errors. We have not measured how often the live version is right.</li>
-    <li><b>Arrival time is a guess.</b> We divide the distance, 1.5 million km, by the wind speed. OMNI uses a more careful method, so our times can be off.</li>
-    <li><b>One spacecraft, one point.</b> We use the one NOAA marks as active. What passes it may look different when it reaches Earth, and other spacecraft nearby measure other values.<span id="live-spread"></span></li>
+    <li><b>Raw data.</b> The percentages above come from NASA's checked OMNI record. Live data can have gaps, spikes and small errors. I have not measured how often the live version is right.</li>
+    <li><b>Arrival time is a guess.</b> I divide the distance, 1.5 million km, by the wind speed. OMNI uses a more careful method, so my times can be off.</li>
+    <li><b>One spacecraft, one point.</b> I use the one NOAA marks as active. What passes it may look different when it reaches Earth, and other spacecraft nearby measure other values.<span id="live-spread"></span></li>
     <li><b>The model is simple.</b> It is typically off by <span data-m="model_rmse" data-f="int"></span> nT, but by <span data-m="model_rmse_intense" data-f="int"></span> nT during intense storms. It underestimates the biggest ones: for May 2024 it gives <span data-m="may_model" data-f="int"></span> nT, the real value was <span data-m="may_dst" data-f="int"></span> nT.</li>
     <li><b>It cannot see far ahead.</b> Nobody can measure the next turn of Bz before it reaches the spacecraft.</li>
-    <li><b>Only half of our system.</b> Machine learning does not run here, so some events will be missed. And unusual does not always mean a storm.</li>
+    <li><b>Only half of my system.</b> Machine learning does not run here, so some events will be missed. And unusual does not always mean a storm.</li>
   </ul>
   <p class="small">A student project, not an official forecast. For real warnings see <a href="https://www.swpc.noaa.gov/">NOAA's Space Weather Prediction Center</a>.</p>
 </section>
@@ -269,10 +269,10 @@
   <h2>What this cannot do</h2>
   <ul class="plain">
     <li>Hourly data blurs shocks, which really happen in seconds.</li>
-    <li>Event catalogues are incomplete, so some of our unexplained events may be real ones nobody listed.</li>
-    <li>Without the expert catalogue, our rules recognise only about a third of ICMEs.</li>
+    <li>Event catalogues are incomplete, so some of my unexplained events may be real ones nobody listed.</li>
+    <li>Without the expert catalogue, my rules recognise only about a third of ICMEs.</li>
     <li>Comparing with all years means that stormy years get more flags than quiet ones.</li>
-    <li>About a third of the events fit none of our types.</li>
+    <li>About a third of the events fit none of my types.</li>
   </ul>
   <h3>What could come next</h3>
   <p class="intro">Minute-by-minute data for sharper shocks, machine learning on live data, and estimating the chance of a storm while an event is still arriving.</p>
