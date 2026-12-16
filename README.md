@@ -2,7 +2,6 @@
 
 Finding unusual solar wind intervals in hourly OMNI data (1996–2026) with statistical and machine-learning methods, classifying them (ICME / HSS / SIR / shock) and checking which ones caused geomagnetic storms (Dst).
 
-> _TODO: 2–3 lines in your own words: why this project, what you wanted to find out._
 
 ## Status
 
