@@ -9,13 +9,14 @@ import pandas as pd
 from src.dst_model import E_MIN, electric_field, predict_dst
 from src.eda import BLUE, INK, style
 from src.geomagnetic import add_min_dst
+from src.validate import f1_csi, skill
 
 df = pd.read_csv("data/processed/omni_hourly_clean.csv", index_col=0, parse_dates=True)
 cat = pd.read_csv("results/anomaly_catalogue.csv", parse_dates=["start", "end"])
 model, e = predict_dst(df), electric_field(df)
 
 both = pd.DataFrame({"model": model, "observed": df.Dst}).dropna()
-print(f"all {len(both)} hours: correlation {both.model.corr(both.observed):.3f}, typical error {np.sqrt(((both.model - both.observed) ** 2).mean()):.1f} nT")
+print(f"all {len(both)} hours: correlation {both.model.corr(both.observed):.3f}, RMSE {np.sqrt(((both.model - both.observed) ** 2).mean()):.1f} nT, mean absolute error {(both.model - both.observed).abs().mean():.1f} nT")
 
 # same time window as the observed minimum
 cat["model_min_dst"] = add_min_dst(cat, model).min_dst
@@ -25,6 +26,9 @@ cat = cat.dropna(subset=["model_min_dst"])
 storm, predicted = cat.min_dst < -50, cat.model_min_dst < -50
 print(f"{len(cat)} intervals: correlation {cat.model_min_dst.corr(cat.min_dst):.3f}, "
       f"storms predicted {predicted[storm].mean():.1%}, storm predictions that were right {storm[predicted].mean():.1%}")
+hit, false_alarm, miss, quiet = (storm & predicted).sum(), (~storm & predicted).sum(), (storm & ~predicted).sum(), (~storm & ~predicted).sum()
+f1, csi = f1_csi(storm[predicted].mean(), predicted[storm].mean())
+print(f"{hit} hits, {false_alarm} false alarms, {miss} missed, {quiet} quiet: F1 {f1:.2f}, CSI {csi:.2f}, TSS {skill(hit, false_alarm, miss, quiet)[0]:.2f}")
 intense = cat[cat.min_dst < -100]
 print(f"{len(intense)} intense: median observed {intense.min_dst.median():.0f}, median model {intense.model_min_dst.median():.0f}")
 

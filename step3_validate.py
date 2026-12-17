@@ -15,7 +15,7 @@ rows = []
 summary = pd.read_csv("results/stat_summary.csv")   # only the configs of the latest step 2 run, not leftover files
 for config in sorted(summary.config + "_k" + summary.k.astype(str)):
     det = pd.read_csv(f"results/stat_intervals/{config}.csv", parse_dates=["start", "end"])
-    rows.append({"config": config, **evaluate(det, icmes, storms)})
+    rows.append({"config": config, **evaluate(det, icmes, storms, df.index)})
 table = pd.DataFrame(rows).round(3)
 table.to_csv("results/stat_validation.csv", index=False)
 print(table.to_string(index=False))

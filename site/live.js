@@ -1,4 +1,5 @@
 // Live panel: the statistical detector and the Dst model, unchanged, on NOAA's real-time solar wind.
+// Isolation Forest needs Python: GitHub runs step10_live.py every hour, and data/live_ml.json holds its answer.
 // The baselines come from 30 years of OMNI (data/live.json). Nothing is fitted to live data.
 import { COLORS, HOUR, clamp, fit, font, glowLine, lerp, load, rgba, small, time } from "./core.js";
 
@@ -56,7 +57,8 @@ const get = (path) => fetch(NOAA + path, { signal: AbortSignal.timeout(25000) })
 export async function live(el) {
   const $ = (s) => el.querySelector(s), box = $("#live-box"), note = $("#live-note");
   try {
-    const [base, wind, mag, kyoto] = await Promise.all([load("live"), get("json/rtsw/rtsw_wind_1m.json"), get("json/rtsw/rtsw_mag_1m.json"), get("products/kyoto-dst.json").catch(() => [])]);
+    const [base, wind, mag, kyoto, ml] = await Promise.all([load("live"), get("json/rtsw/rtsw_wind_1m.json"), get("json/rtsw/rtsw_mag_1m.json"), get("products/kyoto-dst.json").catch(() => []),
+      fetch("data/live_ml.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
     const seen = new Map(kyoto.map((r) => [time(r.time_tag + "Z"), r.dst])), hours = hourly(wind, mag);
     while (hours.length && seen.size && !seen.has(hours[0].t)) hours.shift();
     const now = Date.now(), last = hours.at(-1);
@@ -67,6 +69,7 @@ export async function live(el) {
     $("#live-state").textContent = state.flag ? "Unusual" : "Normal"; $("#live-state").style.color = state.flag ? COLORS.SIR : COLORS.stat;
     $("#live-why").textContent = (state.shock ? "Speed, density and field strength jumped together, like a shock. " : state.why.length ? `Outside the normal zone: ${state.why.map((k) => NAMES[k]).join(", ")}. ` : "No measurement is outside its normal zone. ") +
       `${found.filter((f) => f.flag).length} of the last ${hours.length} hours were unusual.`;
+    const forest = mlPanel($, ml, now), odd = new Set(forest.filter((x) => x.flag).map((x) => time(x.t + "Z")));
     const next = model.at(-1), when = last.t + HOUR;
     $("#live-dst").textContent = next == null ? "Not available" : nT(next); $("#live-dst").style.color = next < -100 ? COLORS.ICME : next < -50 ? COLORS.SIR : COLORS.Dst;
     $("#live-dst-why").textContent = next == null ? "The model needs speed, density, Bz and a first Dst value." : `${next < -100 ? "The model shows an intense storm" : next < -50 ? "The model shows a moderate storm" : "The model shows no storm"} for ${utc(when)} to ${utc(when + HOUR)} UTC. ${next < -50 ? "In big storms the real value can be much lower." : `Typical error on past data: ±${Math.round(base.rmse)} nT.`}`;
@@ -75,18 +78,29 @@ export async function live(el) {
       (errors.length ? `Over these hours the Dst model was off by ${mean(errors).toFixed(0)} nT on average.` : "Observed Dst is not available at the moment.");
     const density = {}; for (const r of wind) if (r.proton_density > 0) (density[r.source] ??= []).push(r.proton_density);
     if (Object.keys(density).length > 1) $("#live-spread").textContent = ` They do not even agree with each other: typical density over the last day is ${Object.entries(density).map(([s, v]) => `${median(v).toFixed(1)} (${CRAFT[s]?.[0] ?? s})`).join(", ")} per cm³.`;
-    const paint = () => draw($("canvas"), hours, found, dst, model, now);
+    const paint = () => draw($("canvas"), hours, found, odd, dst, model, now);
     box.hidden = false; paint(); addEventListener("resize", paint); document.fonts.ready.then(paint);
   } catch (e) {
     console.warn("live panel:", e.message); box.hidden = true; note.textContent = "Live data is not available right now. NOAA's feed did not answer or has no recent measurements. Everything else on this page works without it.";
   }
 }
 
-function draw(canvas, hours, found, dst, model, now) {
+/* what Isolation Forest said in the last hourly run; an answer older than 3 hours is not shown as "now" */
+function mlPanel($, ml, now) {
+  const state = $("#live-ml"), why = $("#live-ml-why"), last = ml?.hours.at(-1), run = ml && time(ml.updated + "Z");
+  if (!last) { state.textContent = "Not available"; state.style.color = ""; why.textContent = "The hourly run of Isolation Forest has no result at the moment."; return []; }
+  const old = now - run > 3 * HOUR || now - time(last.t + "Z") > 4 * HOUR, stamp = `Last updated: ${utc(run, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })} UTC.`, count = ml.hours.filter((x) => x.flag).length;
+  state.textContent = old ? "Too old" : last.flag ? "Unusual" : "Normal"; state.style.color = old ? "" : last.flag ? COLORS.SIR : COLORS.ml;
+  why.textContent = `${old ? "GitHub has not run it recently. " : `Score ${last.score.toFixed(2)} for the hour from ${utc(time(last.t + "Z"))}, unusual from ${ml.limit.toFixed(2)}. ${count} of ${ml.hours.length} hours were unusual. `}${stamp}`;
+  return ml.hours;
+}
+
+function draw(canvas, hours, found, odd, dst, model, now) {
   const [c, w, h] = fit(canvas), L = small ? 42 : 64, R = w - 16, t0 = hours[0].t, t1 = hours.at(-1).t + 2 * HOUR, X = (t) => lerp(L, R, (t - t0) / (t1 - t0)), mid = (i) => X(t0 + (i + 0.5) * HOUR);
   const panels = [["Speed", "km/s", [[hours.map((x) => x.V), COLORS.raw]]], ["Density", "cm⁻³", [[hours.map((x) => x.Np), COLORS.raw]]], ["Bz", "nT", [[hours.map((x) => x.Bz), "#ff9a6b"]]], ["Dst, storm meter", "nT", [[dst, COLORS.Dst], [model, "#fff", true]]]];
   const H = (h - 34) / panels.length, word = (s, x, y, color, size = 12, align = "left", family = "Inter", weight = 500) => { font(c, size, family, weight); c.fillStyle = color; c.textAlign = align; c.fillText(s, x, y); };
   found.forEach((f, i) => { if (f.flag) { c.fillStyle = rgba(COLORS.stat, 0.13); c.fillRect(X(hours[i].t), 14, X(hours[i].t + HOUR) - X(hours[i].t) + 0.5, h - 48); } });
+  hours.forEach((x) => { if (odd.has(x.t)) { c.fillStyle = COLORS.ml; c.fillRect(X(x.t), 14, X(x.t + HOUR) - X(x.t) + 0.5, 3); } });      // Isolation Forest: line on top
   panels.forEach(([name, unit, lines], n) => {
     const top = n * H + 30, bottom = (n + 1) * H, all = lines.flatMap(([v]) => v).filter((v) => v != null); if (!all.length) return;
     const span = Math.max(Math.max(...all) - Math.min(...all), { "km/s": 60, "cm⁻³": 5 }[unit] || 12), centre = (Math.max(...all) + Math.min(...all)) / 2, low = n < 2 ? Math.max(0, centre - span / 2) : centre - span / 2, lo = low - span * 0.05, hi = low + span * 1.05, Y = (v) => lerp(bottom, top, (v - lo) / (hi - lo));

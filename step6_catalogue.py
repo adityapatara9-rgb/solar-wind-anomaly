@@ -9,7 +9,7 @@ from src.classify import classify, hourly_physics
 from src.eda import plot_types
 from src.geomagnetic import add_min_dst, compare_with_chance
 from src.stat_detector import to_intervals
-from src.validate import load_hss, load_icmes, overlaps
+from src.validate import load_hss, load_icmes, overlaps, storm_list
 
 df = pd.read_csv("data/processed/omni_hourly_clean.csv", index_col=0, parse_dates=True)
 flags = pd.read_csv("results/flagged_hours.csv", index_col=0, parse_dates=True).reindex(df.index, fill_value=False)
@@ -42,6 +42,17 @@ known = pd.Series(np.select([is_icme & ~is_hss, is_hss & ~is_icme], ["known ICME
 rules = pd.crosstab(known[known != ""], classify(cat[["start", "end"]], df).type, normalize="index").round(3)
 rules.to_csv("results/classification_check.csv")
 print("\nrules without the catalogue vs known events:\n" + rules.to_string())
+
+# events that match neither an ICME nor a storm: what are they? The first reason that fits counts
+storms = storm_list(df.Dst)
+on_storm = overlaps(cat, storms.assign(start=storms.start - pd.Timedelta("12h"))).any(axis=1)
+rest = cat[~is_icme & ~on_storm]
+reason = np.select([rest.type.isin(["SIR", "HSS"]), rest.max_B < 4, rest.min_dst <= -30, rest.type == "ICME candidate"],
+                   ["fast stream or SIR", "unusually weak field (max |B| < 4 nT)", "weak disturbance at Earth (Dst -30 to -50 nT)", "ICME candidate"], "no explanation")
+unmatched = pd.Series(reason).value_counts().rename_axis("reason").reset_index(name="events")
+unmatched["share"] = (unmatched.events / len(rest)).round(3)
+unmatched.to_csv("results/unmatched_events.csv", index=False)
+print(f"\n{len(rest)} of {len(cat)} events match neither an ICME nor a storm:\n" + unmatched.to_string(index=False))
 
 shocks = to_intervals(phys.shock_like, min_len=1).drop(columns="duration_h")
 shocks["near_icme_arrival"] = overlaps(shocks, icmes.assign(start=icmes.start - pd.Timedelta("3h"), end=icmes.start + pd.Timedelta("3h"))).any(axis=1)

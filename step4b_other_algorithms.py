@@ -37,13 +37,13 @@ scores = {
     "lof_20_neighbours": pd.Series(-LocalOutlierFactor(n_neighbors=20, n_jobs=-1).fit(z).negative_outlier_factor_, x.index),
 }
 flags = {name: flag_most_unusual(s, n) for name, s in scores.items()}
-flags |= {f"dbscan_eps_{e:.2f}": pd.Series(dbscan_noise(e), x.index) for e in (high, 0.8 * high, 1.2 * high)}
+flags |= {f"dbscan_eps_{e:.2f}": pd.Series(dbscan_noise(e), x.index) for e in (high, 0.8 * high, 0.9 * high, 1.1 * high, 1.2 * high)}
 
 icmes, storms = load_icmes(df.index), storm_list(df.Dst)
 rows = []
 for name, f in flags.items():
     f = f.reindex(df.index, fill_value=False)
-    rows.append({"algorithm": name, "flagged_%": f.mean() * 100, **evaluate(to_intervals(f), icmes, storms)})
+    rows.append({"algorithm": name, "flagged_%": f.mean() * 100, **evaluate(to_intervals(f), icmes, storms, df.index)})
 table = pd.DataFrame(rows).round(3)
 table.to_csv("results/algorithm_comparison.csv", index=False)
 print(table.to_string(index=False))

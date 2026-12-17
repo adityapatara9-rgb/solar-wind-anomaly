@@ -9,7 +9,7 @@ import pandas as pd
 from src.geomagnetic import add_min_dst, compare_with_chance
 from src.ml_detector import anomaly_scores, features, fit_forests, flag_most_unusual
 from src.stat_detector import K, detect, to_intervals
-from src.validate import evaluate, load_icmes, storm_list
+from src.validate import daily_skill, evaluate, load_icmes, storm_list
 
 df = pd.read_csv("data/processed/omni_hourly_clean.csv", index_col=0, parse_dates=True)
 icmes, storms = load_icmes(df.index), storm_list(df.Dst)
@@ -19,7 +19,8 @@ forest = anomaly_scores(fit_forests(x), x).mean(axis=1)
 
 def row(name, k, f):
     iv = to_intervals(f)
-    return {"detector": name, "k": k, "flagged_%": f.mean() * 100, **evaluate(iv, icmes, storms), **compare_with_chance(add_min_dst(iv, df.Dst), df.Dst)}
+    return {"detector": name, "k": k, "flagged_%": f.mean() * 100, **evaluate(iv, icmes, storms, df.index), **daily_skill(iv, df.Dst),
+            **compare_with_chance(add_min_dst(iv, df.Dst), df.Dst)}
 
 
 sensitivity = []

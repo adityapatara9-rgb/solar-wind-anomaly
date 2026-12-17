@@ -12,6 +12,8 @@ from urllib.request import urlopen
 import numpy as np
 import pandas as pd
 
+from src.validate import random_shifts
+
 URL = "https://ccmc.gsfc.nasa.gov/DONKI/WS/get/{}?startDate={:%Y-%m-%d}&endDate={:%Y-%m-%d}"
 FILE = Path("data/catalogs/nasa_donki.csv")
 HOURS = pd.Timedelta("3h")
@@ -45,14 +47,15 @@ def found(times, events, before=HOURS, after=HOURS):
     return np.where(hit.any(axis=1), hit.argmax(axis=1), -1)
 
 
-half_year = pd.Timedelta("180D")
+first, hours = ours.start.min().floor("D"), int((cat.end.max() - ours.start.min()) / pd.Timedelta("1h"))
+moved = lambda times, k: first + pd.to_timedelta(((times - first) / pd.Timedelta("1h") + k) % hours, unit="h")      # NASA times at the wrong moment, wrapping round
 shocks, streams = donki[donki.kind == "IPS"], donki[donki.kind == "HSS"]
 rows = []
 for name, times, events, after in [("shocks vs our shock-like events", shocks.time, ours, HOURS),
                                    ("shocks vs our anomalies", shocks.time, cat, HOURS),
                                    ("high-speed streams vs our anomalies", streams.time, cat, pd.Timedelta("24h"))]:
     rows.append({"NASA events": name, "n": len(times), "found": (found(times, events, after=after) >= 0).mean(),
-                 "by_chance": (found(times - half_year, events, after=after) >= 0).mean()})
+                 "by_chance": np.mean([(found(moved(times, k), events, after=after) >= 0).mean() for k in random_shifts(hours)])})
 recall = pd.DataFrame(rows).round(3)
 recall.to_csv("results/donki_check.csv", index=False)
 print(recall.to_string(index=False))

@@ -32,15 +32,15 @@ const algos = comparison.algorithms.filter((a) => names[a.algorithm] || a.algori
 const dbscan = algos.filter((a) => a.algorithm.startsWith("dbscan"));
 const row = (cells, cls = "") => `<tr class="${cls}">${cells.map((c, i) => `<td class="${i ? "r" : ""}">${c}</td>`).join("")}</tr>`;
 const head = (cells) => `<tr>${cells.map((c, i) => `<th class="${i ? "r" : ""}">${c}</th>`).join("")}</tr>`;
-const heads = ["Hours flagged", "ICMEs caught", "If flags were random", "Storms caught", "Intense storms caught"];
+const heads = ["Hours flagged", "ICMEs caught", "Caught by chance", "Storms caught", "Intense storms caught"];
 const cells = (a) => [fmt.pct1(a["flagged_%"] / 100), fmt.pct(a.icme_recall), fmt.pct(a.icme_recall_by_chance), fmt.pct(a.storm_recall), fmt.pct(a.intense_storm_recall)];
 $("#t-algo").innerHTML = head(["Method", ...heads]) +
   algos.filter((a) => !a.algorithm.startsWith("dbscan") || a === dbscan[0])
     .map((a) => row([names[a.algorithm] || "DBSCAN", ...cells(a)], a.algorithm === "isolation_forest" ? "pick" : "")).join("");
 $("#t-k").innerHTML = head(["Cut-off", ...heads]) + comparison.thresholds.map((a) => row(["|z| > " + a.k.toFixed(1) + (a.k === m.k ? ' <span class="choice">my choice</span>' : ""), ...cells(a)], a.k === m.k ? "pick" : "")).join("");
 $("#best").textContent = `Best choice: both detectors together. They catch ${fmt.pct(m.icme_recall)} of ICMEs and every one of the ${m.intense_storms} intense storms.`;
-const [seen, unseen] = ["2015", "1996"].map((y) => comparison.unseen.find((r) => r.period.startsWith(y) && r.detector === "either"));
-$("#unseen").textContent = `My final detectors use all ${m.years} years. As an extra check, I also built a separate version using only 2015 to 2026 and ran it unchanged on 1996 to 2014. It caught ${fmt.pct(seen.icme_recall)} of ICMEs in the years it was built on, and ${fmt.pct(unseen.icme_recall)} in the years it had never seen. The final detectors, built on all years, catch ${fmt.pct(m.icme_recall)}, so the numbers differ slightly.`;
+const test = (built, year) => comparison.unseen.find((r) => r.built_on.startsWith(built) && r.period.startsWith(year) && r.detector === "either").icme_recall;
+$("#unseen").textContent = `My final detectors use all ${m.years} years. As an extra check, I built a separate version on one block of years and ran it unchanged on the other. Built on 1996 to 2014, it caught ${fmt.pct(test("1996", "2015"))} of ICMEs in 2015 to 2026, years it had never seen. The other way round it caught ${fmt.pct(test("2015", "1996"))}. The final version catches ${fmt.pct(m.icme_recall)}.`;
 
 $("#bars").innerHTML = ["ICME", "SIR", "HSS", "Unclassified"].map((t) => {
   const r = m.types[t];

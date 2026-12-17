@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import sklearn
 
 from sklearn.ensemble import IsolationForest
 
@@ -135,7 +136,7 @@ unseen = pd.read_csv("results/detector_comparison.csv")
 save("comparison.json", {
     "algorithms": pd.concat([stat_row, algo])[["algorithm"] + keep].to_dict("records"),
     "thresholds": sens[sens.detector == "either"][["k"] + keep].to_dict("records"),
-    "unseen": unseen[["period", "detector"] + keep].to_dict("records"),
+    "unseen": unseen[["built_on", "period", "detector"] + keep].to_dict("records"),
 })
 
 # ---- real samples for the explanations
@@ -157,6 +158,9 @@ forests = fit_forests(x)
 score = anomaly_scores(forests, x).mean(axis=1)
 limit = threshold_for(score, int(flags.statistical.sum()))
 assert ((score >= limit) == flags.isolation_forest).all()
+live = json.loads((OUT / "live.json").read_text())
+check = pd.Timestamp("2024-05-11 00:00")                                            # step10_live.py compares this score, to be sure it fitted the same forest
+save("live.json", {**live, "ml_limit": float(limit), "ml_check": [f"{check:%Y-%m-%dT%H:%M}", float(score[check])], "sklearn": sklearn.__version__})
 expected = 2 * (np.log(255) + 0.5772156649) - 2 * 255 / 256                        # c(n) for the 256 hours each tree sees
 
 

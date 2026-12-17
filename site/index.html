@@ -226,14 +226,15 @@
 <!-- live -->
 <section class="block" id="live" data-glow="blue">
   <h2>Right now</h2>
-  <p class="intro">Everything above looked at the past. Here the statistical detector and the O'Brien and McPherron Dst model from above run, unchanged, on live data from NOAA. The spacecraft sits ahead of Earth, so it feels the wind up to about an hour before Earth does. That gives a short warning.</p>
+  <p class="intro">Everything above looked at the past. Here both detectors and the O'Brien and McPherron Dst model from above run, unchanged, on live data from NOAA. The spacecraft sits ahead of Earth, so it feels the wind up to about an hour before Earth does. That gives a short warning.</p>
   <div id="live-box" hidden>
-    <div class="two">
-      <div class="panel pad"><h4>Solar wind</h4><b class="num" id="live-state"></b><p class="small" id="live-why"></p></div>
+    <div class="three">
+      <div class="panel pad"><h4>Solar wind: statistics</h4><b class="num" id="live-state"></b><p class="small" id="live-why"></p></div>
+      <div class="panel pad"><h4>Solar wind: machine learning</h4><b class="num" id="live-ml"></b><p class="small" id="live-ml-why"></p></div>
       <div class="panel pad"><h4>Dst in the next hour or two</h4><b class="num" id="live-dst"></b><p class="small" id="live-dst-why"></p></div>
     </div>
     <div class="panel pad"><canvas class="mini tall" role="img" aria-label="Live solar wind speed, density, Bz and Dst of the last day, with the model's next value"></canvas>
-      <div class="legend"><span style="--c:var(--stat)">Unusual hours</span><span style="--c:var(--dst)">Observed Dst</span><span style="--c:#fff">Dst model</span></div></div>
+      <div class="legend"><span style="--c:var(--stat)">Unusual, statistics</span><span style="--c:var(--ml)">Unusual, machine learning (line on top)</span><span style="--c:var(--dst)">Observed Dst</span><span style="--c:#fff">Dst model</span></div></div>
   </div>
   <p class="small" id="live-note" role="status">Loading live data…</p>
   <h3>Why is live less accurate?</h3>
@@ -245,7 +246,8 @@
   <details class="more"><summary>More reasons</summary><ul class="plain">
     <li><b>One spacecraft, one point.</b> I use the one NOAA marks as active. What passes it may look different when it reaches Earth, and other spacecraft nearby measure other values.<span id="live-spread"></span></li>
     <li><b>It cannot see far ahead.</b> Nobody can measure the next turn of Bz before it reaches the spacecraft.</li>
-    <li><b>Only half of my system.</b> Machine learning does not run here, so some events will be missed. And unusual does not always mean a storm.</li>
+    <li><b>Machine learning comes later.</b> Statistics and the Dst model run in your browser, right now. Isolation Forest needs Python, so GitHub runs it once an hour, sometimes late. The card shows when it last ran.</li>
+    <li><b>Unusual does not always mean a storm.</b> Most of my events came without one.</li>
   </ul></details>
   <p class="small">A student project, not an official forecast. For real warnings see <a href="https://www.swpc.noaa.gov/">NOAA's Space Weather Prediction Center</a>.</p>
 </section>
@@ -280,7 +282,7 @@
     <li>About a third of the events fit none of my types.</li>
   </ul>
   <h3>What could come next</h3>
-  <p class="intro">Minute-by-minute data for sharper shocks, machine learning on live data, and estimating the chance of a storm while an event is still arriving.</p>
+  <p class="intro">Minute-by-minute data for sharper shocks, and estimating the chance of a storm while an event is still arriving.</p>
 </section>
 </main>
 

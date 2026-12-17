@@ -1,7 +1,9 @@
-algorithm,flagged_%,intervals,icme_recall,icme_recall_by_chance,storm_recall,intense_storm_recall,on_icme_or_storm
-isolation_forest,7.152,1689,0.716,0.275,0.676,1.0,0.492
-mcd,7.152,1067,0.371,0.179,0.487,0.766,0.426
-lof_20_neighbours,7.152,2475,0.609,0.315,0.495,0.823,0.31
-dbscan_eps_1.11,7.151,1611,0.741,0.284,0.697,1.0,0.524
-dbscan_eps_0.89,15.011,3055,0.92,0.455,0.855,1.0,0.348
-dbscan_eps_1.33,3.706,894,0.594,0.161,0.513,0.952,0.676
+algorithm,flagged_%,intervals,icme_recall,icme_recall_by_chance,icme_chance_sd,icme_chance_same_cycle,storm_recall,intense_storm_recall,icme_precision,storm_precision,on_icme_or_storm
+isolation_forest,7.152,1689,0.716,0.238,0.022,0.268,0.676,1.0,0.349,0.34,0.492
+mcd,7.152,1067,0.371,0.179,0.021,0.188,0.487,0.766,0.244,0.348,0.426
+lof_20_neighbours,7.152,2475,0.609,0.293,0.022,0.312,0.495,0.823,0.228,0.206,0.31
+dbscan_eps_1.11,7.151,1611,0.741,0.228,0.024,0.271,0.697,1.0,0.362,0.371,0.524
+dbscan_eps_0.89,15.011,3055,0.92,0.416,0.03,0.469,0.855,1.0,0.229,0.22,0.348
+dbscan_eps_1.00,10.158,2191,0.839,0.306,0.028,0.355,0.775,1.0,0.302,0.29,0.444
+dbscan_eps_1.22,5.114,1214,0.679,0.172,0.022,0.21,0.613,0.976,0.433,0.433,0.607
+dbscan_eps_1.33,3.706,894,0.594,0.128,0.018,0.159,0.513,0.952,0.515,0.483,0.676

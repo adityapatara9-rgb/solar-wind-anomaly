@@ -48,17 +48,63 @@ def overlaps(a, b):
             (a.end.values[:, None] >= b.start.values[None, :]))
 
 
-def evaluate(detected, icmes, storms, storm_lead_h=12):
-    """storm_lead_h: Dst responds hours after the solar wind driver, so a detection up to this long before the storm counts."""
+def shifted_recall(detected, ref, index, shifts):
+    """Share of the reference events that contain a detected hour after all detections move by k hours together (wrapping round the end of the data)."""
+    n, hour = len(index), lambda t: ((t - index[0]) / pd.Timedelta("1h")).to_numpy()
+    mask = np.zeros(n, int)
+    for a, b in zip(hour(detected.start).astype(int), hour(detected.end).astype(int)):
+        mask[a:b + 1] = 1
+    total = np.concatenate([[0], np.cumsum(np.tile(mask, 3))])
+    first, last = np.ceil(hour(ref.start)).astype(int) + n, np.floor(hour(ref.end)).astype(int) + n
+    return np.array([(total[last + 1 - k] - total[first - k] > 0).mean() for k in shifts])
+
+
+def random_shifts(n, count=1000, seed=0, same_cycle=False):
+    """At least a month away. same_cycle: at most a year, so that active years are compared with active years."""
+    rng, month = np.random.default_rng(seed), 24 * 30
+    return rng.integers(month, 8766, count) * rng.choice([-1, 1], count) if same_cycle else rng.integers(month, n - month, count)
+
+
+def f1_csi(precision, recall):
+    """F1 and critical success index from event-level precision and recall."""
+    return 2 * precision * recall / (precision + recall), 1 / (1 / precision + 1 / recall - 1)
+
+
+def skill(hit, false_alarm, miss, quiet):
+    """True skill statistic and Heidke skill score of a yes/no table. 0 = no better than chance, 1 = perfect."""
+    tss = hit / (hit + miss) - false_alarm / (false_alarm + quiet)
+    heidke = 2 * (hit * quiet - false_alarm * miss) / ((hit + miss) * (miss + quiet) + (hit + false_alarm) * (false_alarm + quiet))
+    return tss, heidke
+
+
+def daily_skill(detected, dst, threshold=-50):
+    """Every day is one yes/no question: did it have an event, and did Dst go below the threshold?
+    'next day too' also counts the day after an event, because a storm can follow after midnight."""
+    inside = pd.Series(False, dst.index)
+    for a, b in zip(detected.start, detected.end):
+        inside[a:b] = True
+    said, storm = (x.groupby(x.index.floor("D")).any() for x in (inside, dst < threshold))
+    table = lambda f: ((f & storm).sum(), (f & ~storm).sum(), (~f & storm).sum(), (~f & ~storm).sum())
+    tss, heidke = skill(*table(said))
+    return {"day_tss": tss, "day_heidke": heidke, "day_tss_next_day_too": skill(*table(said | said.shift(1, fill_value=False)))[0]}
+
+
+def evaluate(detected, icmes, storms, index, storm_lead_h=12):
+    """storm_lead_h: Dst responds hours after the solar wind driver, so a detection up to this long before the storm counts.
+    recall = share of the reference events caught, precision = share of the detections that match one."""
     storms = storms.assign(start=storms.start - pd.Timedelta(hours=storm_lead_h))
     on_icme, on_storm = overlaps(detected, icmes), overlaps(detected, storms)
-    shifted = detected[["start", "end"]] + pd.Timedelta(days=180)        # right detections, wrong time: matches by chance
+    chance = shifted_recall(detected, icmes, index, random_shifts(len(index)))          # right detections, wrong time
     return {
         "intervals": len(detected),
         "icme_recall": on_icme.any(axis=0).mean(),
-        "icme_recall_by_chance": overlaps(shifted, icmes).any(axis=0).mean(),
+        "icme_recall_by_chance": chance.mean(),
+        "icme_chance_sd": chance.std(),
+        "icme_chance_same_cycle": shifted_recall(detected, icmes, index, random_shifts(len(index), same_cycle=True)).mean(),
         "storm_recall": on_storm.any(axis=0).mean(),
         "intense_storm_recall": on_storm[:, storms.dst_min < -100].any(axis=0).mean(),
+        "icme_precision": on_icme.any(axis=1).mean(),
+        "storm_precision": on_storm.any(axis=1).mean(),
         "on_icme_or_storm": (on_icme.any(axis=1) | on_storm.any(axis=1)).mean(),   # detections explained by either list
     }
 
@@ -73,5 +119,9 @@ if __name__ == "__main__":
     assert len(s) == 2 and s.dst_min.tolist() == [-80, -70]   # 2 h gap merged, 21 h gap not
     storm = iv([("2020-06-02 00:00", "2020-06-02 06:00")]).assign(dst_min=-160)
     early = iv([("2020-06-01 19:00", "2020-06-01 19:00"), ("2020-06-01 04:00", "2020-06-01 04:00")])   # 5 h and 20 h before
-    assert evaluate(early[:1], ref, storm)["storm_recall"] == 1 and evaluate(early[1:], ref, storm)["storm_recall"] == 0
+    year = pd.date_range("2020-01-01", "2020-12-31 23:00", freq="h")
+    assert evaluate(early[:1], ref, storm, year)["storm_recall"] == 1 and evaluate(early[1:], ref, storm, year)["storm_recall"] == 0
+    assert shifted_recall(det, ref, year, [0, 24 * 30, len(year)]).tolist() == [0.5, 0.5, 0.5]     # unmoved; February moves into March; once round = unmoved
+    assert shifted_recall(det, ref, year, [12]).tolist() == [0]
+    assert skill(10, 0, 0, 10) == (1, 1) and skill(5, 5, 5, 5) == (0, 0)
     print("self-check ok")
