@@ -80,6 +80,7 @@ for name, (title, inside) in EVENTS.items():
     save(f"events/{name}.json", {
         "id": name, "title": title, "start": stamp(iv.start), "end": stamp(iv.end), "type": iv.type, **block(w), "model": numbers(model[w.index], 0),
         "intervals": [{"start": stamp(r.start), "end": stamp(r.end), "type": r.type} for r in near.itertuples()],
+        "magnetic_cloud": int(icme.magnetic_cloud),      # catalogue code: 2 = magnetic cloud, 1 = some of its features, 0 = not one
         "notes": {"shock": stamp(shock.start), "sheath": stamp(icme.start), "cloud": stamp(icme.icme_start), "icme_end": stamp(icme.end),
                   "bz_min": stamp(inner.Bz.idxmin()), "dst_min": stamp(inner.Dst.idxmin())},
         "values": {"V": inner.V.max(), "B": inner.B.max(), "Bz": inner.Bz.min(), "Dst": inner.Dst.min(), "Np": inner.Np.max(),

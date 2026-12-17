@@ -23,14 +23,14 @@ export async function timeline(events, catalogue, m, el) {
   const storms = events.map((e, n) => {
     const at = Object.fromEntries(Object.entries(e.notes).map(([k, v]) => [k, time(v)])), v = e.values, w = [time(e.start) - 1.6 * DAY, time(e.end) + 1.8 * DAY], base = { flags: true, bands: true, v: w };
     const say = (t) => date(t, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }), arrival = at.sheath, hours = Math.round((at.dst_min - arrival) / HOUR);       // arrival: time given in the ICME catalogue
-    const inCloud = at.bz_min >= at.cloud, cloud = { ...base, tag: "Cloud", focus: [at.cloud, Math.min(at.icme_end, w[1])] };
-    const south = { ...base, tag: "Bz south", focus: [at.bz_min - 4 * HOUR, at.bz_min + 4 * HOUR], h: "The field points south", p: `${inCloud ? "Inside the magnetic cloud" : "Already in the turbulent gas behind the shock"}, Bz drops to ${v.Bz} nT. The door to Earth is open.`, call: ["B", at.bz_min, v.Bz, `Bz ${v.Bz} nT`] };
+    const inCloud = at.bz_min >= at.cloud, isCloud = e.magnetic_cloud === 2, cloud = { ...base, tag: isCloud ? "Cloud" : "ICME", focus: [at.cloud, Math.min(at.icme_end, w[1])] };
+    const south = { ...base, tag: "Bz south", focus: [at.bz_min - 4 * HOUR, at.bz_min + 4 * HOUR], h: "The field points south", p: `${inCloud ? (isCloud ? "Inside the magnetic cloud" : "Inside the ICME") : "Already in the turbulent gas behind the shock"}, Bz drops to ${v.Bz} nT. The door to Earth is open.`, call: ["B", at.bz_min, v.Bz, `Bz ${v.Bz} nT`] };
     const hit = { ...base, tag: "Earth, Dst", focus: [at.dst_min - 8 * HOUR, at.dst_min + 12 * HOUR], h: `Earth reacts: Dst ${v.Dst} nT`, p: `The storm peaks ${hours} hours after the shock. Energy flowed in during ${v.energy_hours} hours of this event.`, call: ["Dst", at.dst_min, v.Dst, `${v.Dst} nT`] };
     const list = [
       { ...base, tag: "Overview", h: e.title, p: (/20\d\d/.test(e.title) ? "" : date(arrival, { month: "long", year: "numeric" }) + ". ") + "Each step on the line is now a single hour." },
       { ...base, tag: "Shock", focus: [arrival - 3 * HOUR, arrival + 3 * HOUR], h: "The shock arrives", p: `${say(arrival)} UTC. Speed and field strength jump. The storm is here.`, call: ["V", arrival, null, "Shock"] },
       south, hit];
-    if (!inCloud) list.push({ ...cloud, h: "The magnetic cloud arrives later", p: `The calm, strong field of the cloud only reaches Earth on ${say(at.cloud)} UTC. By then the storm has already peaked.` });
+    if (!inCloud) list.push({ ...cloud, h: "The ICME itself arrives later", p: `What hit first was the rough gas pushed ahead of it. The erupted gas itself only reaches Earth on ${say(at.cloud)} UTC. By then the storm has already peaked.` });
     else if (n === 0) list.splice(2, 0, { ...cloud, h: "Then the magnetic cloud", p: "Behind the rough gas comes the cloud itself, with a strong field that turns smoothly." });
     return { name: date(arrival, { month: small ? "short" : "long", year: "numeric" }), list };
   });
