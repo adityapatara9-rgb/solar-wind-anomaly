@@ -14,7 +14,8 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from PIL import Image
+from PIL import Image, ImageFilter
+from scipy.ndimage import gaussian_filter
 
 sys.path.insert(0, ".")
 from src.classify import hourly_physics
@@ -412,8 +413,57 @@ for name, iv, rows, a, b in (("feb2023", feb, [("V (km/s)", band("V")), ("Bz (nT
     fig.subplots_adjust(hspace=0.16)
     save(fig, name)
 
-# the Sun of the website, cut to a circle in LaTeX
-Image.open("site/assets/sun.webp").convert("RGB").resize((1400, 1400), Image.LANCZOS).save(OUT / "figures" / "sun.jpg", quality=90)
+# ------------------------------------------------------------------ cover: every event is a ray around the Sun
+PAGE, DPI, CENTRE, SUN_R, BASE, CM_PER_NT = (21.0, 29.7), 250, (10.5, 13.75), 3.45, 4.75, 4.9 / 422     # lengths in cm
+fig = plt.figure(figsize=(PAGE[0] / 2.54, PAGE[1] / 2.54), facecolor="black")
+ax = fig.add_axes([0, 0, 1, 1])
+ax.set(xlim=(0, PAGE[0]), ylim=(0, PAGE[1]))
+ax.axis("off")
+turn = lambda time: 2 * np.pi * ((time - df.index[0]) / (df.index[-1] - df.index[0]) * 0.975 + 0.0125)     # clockwise from the top, with a small gap there
+at_angle = lambda angle, r: (CENTRE[0] + r * np.sin(angle), CENTRE[1] + r * np.cos(angle))
+for limit in (100, 200, 300, 400):
+    ax.add_patch(plt.Circle(CENTRE, BASE + limit * CM_PER_NT, fill=False, color="white", alpha=0.13, lw=0.5))
+    ax.text(CENTRE[0], CENTRE[1] + BASE + limit * CM_PER_NT, f"\u2212{limit}", color="white", alpha=0.5, fontsize=5.5, ha="center", va="center", bbox=dict(fc="black", ec="none", pad=0.8))
+for kind in ("Unclassified", "HSS", "SIR", "ICME candidate", "ICME"):
+    for e in cat[cat.type == kind].itertuples():
+        depth = max(-e.min_dst, 0) if e.min_dst == e.min_dst else 0
+        ax.plot(*zip(at_angle(turn(e.start), BASE), at_angle(turn(e.start), BASE + 0.07 + depth * CM_PER_NT)), color=C[kind], lw=0.5 + min(depth, 300) / 220, alpha=0.95, solid_capstyle="round")
+for year in range(1996, 2026, 3):
+    angle = turn(pd.Timestamp(year, 1, 1) + H)
+    ax.text(*at_angle(angle, BASE - 0.36), year, color="white", alpha=0.75, fontsize=6.5, ha="center", va="center")
+for e, dx, dy, va in ((cat.loc[cat.min_dst.idxmin()], 0, -0.2, "top"), (may, -0.25, 0.18, "center")):
+    x, y = at_angle(turn(e.start), BASE + 0.07 - e.min_dst * CM_PER_NT)
+    ax.text(x + dx, y + dy, f"{e.start:%B %Y}\n\u2212{-e.min_dst:.0f} nT", color="white", fontsize=7.5, fontweight="bold", ha="right", va=va, linespacing=1.25)
+fig.savefig(OUT / "figures" / "cover.png", dpi=DPI, facecolor="black", bbox_inches=None)
+plt.close(fig)
+rays = Image.open(OUT / "figures" / "cover.png").convert("RGB")
+(OUT / "figures" / "cover.png").unlink()
+light = np.asarray(rays, float)
+for radius, strength in ((5, 0.45), (22, 0.6), (90, 0.7)):                         # glow
+    light = light + strength * np.asarray(rays.filter(ImageFilter.GaussianBlur(radius)), float)
+light /= np.maximum(light.max(axis=2, keepdims=True) / 255, 1)                         # keep the colour where the glow is too bright
+rng = np.random.default_rng(1)                                                      # stars: decoration only, the same sky every run
+sky = np.zeros(light.shape)
+for count, low, high, width in ((1500, 25, 120, 0.8), (170, 120, 260, 1.2), (34, 300, 480, 1.9)):      # many faint stars, a few bright ones with a glow
+    layer = np.zeros(light.shape)
+    tint = np.array([[255, 255, 255], [185, 210, 255], [255, 222, 180]])[rng.integers(0, 3, count)] / 255
+    layer[rng.integers(0, layer.shape[0], count), rng.integers(0, layer.shape[1], count)] = tint * rng.uniform(low, high, count)[:, None]
+    for sigma, share in ((width, 1), (width * 4, 0.16), (width * 11, 0.05)):        # point, glow, wide glow
+        sky += gaussian_filter(layer, (sigma, sigma, 0)) * 2 * np.pi * sigma ** 2 * share
+ys, xs = np.indices(light.shape[:2])
+sky[np.hypot(ys / DPI * 2.54 - PAGE[1] + CENTRE[1], xs / DPI * 2.54 - CENTRE[0]) < BASE] = 0      # none between the Sun and the rays
+light = np.maximum(light, sky)
+disc = 0.389                                                                        # radius of the Sun in NASA's picture, as a share of its width
+size = int(SUN_R / disc / 2.54 * DPI)
+sun = np.asarray(Image.open("site/assets/sun.webp").convert("RGB").resize((size, size), Image.LANCZOS), float)
+far = np.hypot(*(np.indices((size, size)) / size - 0.5)) / disc                     # 1 = edge of the Sun
+sun *= np.clip((1.27 - far) / 0.22, 0, 1)[..., None] ** 1.5                         # fade out before the edge of the picture
+top, left = int((PAGE[1] - CENTRE[1]) / 2.54 * DPI) - size // 2, int(CENTRE[0] / 2.54 * DPI) - size // 2
+part = light[top:top + size, left:left + size]
+part[:] = np.where(far[..., None] < 1, sun, part + sun)
+halo = np.exp(-np.maximum(np.hypot(ys - top - size / 2, xs - left - size / 2) / (SUN_R / 2.54 * DPI) - 1, 0) * 2.2)     # warm light around the Sun
+light += (halo * (halo < 1))[..., None] * np.array([95, 38, 6])
+Image.fromarray(np.clip(light, 0, 255).astype("uint8")).save(OUT / "figures" / "cover.jpg", quality=90)
 
 print(f"{len(N)} numbers, {len(list((OUT / 'tables').iterdir()))} tables, {len(list((OUT / 'figures').iterdir()))} figures; all shared numbers match the website")
 for k, x in N.items():

@@ -78,31 +78,17 @@
 
 % ------------------------------------------------------------------ cover
 \begin{titlepage}
-\centering
-\vspace*{0.8cm}
-{\sffamily\bfseries\fontsize{46}{50}\selectfont HELIOSTORM\par}
-\vspace{0.5cm}
-{\sffamily\Large Detecting, explaining and verifying solar wind anomalies\par}
-\vspace{0.35cm}
-{\sffamily\normalsize\color{ink!70} \nYears years of hourly data, a statistical detector, an Isolation Forest and a physics model\par}
-\vspace{1.1cm}
-\begin{tikzpicture}
-  \clip (0,0) circle (5.1cm);
-  \node at (0,0) {\includegraphics[width=10.4cm]{figures/sun.jpg}};
+\begin{tikzpicture}[remember picture,overlay,every node/.style={inner sep=0pt,text=white,font=\sffamily}]
+  \node at (current page.center) {\includegraphics[width=\paperwidth,height=\paperheight]{figures/cover.jpg}};
+  \node[anchor=north west] at ([shift={(2cm,-1.7cm)}]current page.north west) {\resizebox{17cm}{!}{\bfseries HELIOSTORM}};
+  \node[anchor=north west,font=\sffamily\large] at ([shift={(2.1cm,-4.35cm)}]current page.north west) {Detecting, explaining and verifying solar wind anomalies};
+  \node[anchor=south west,align=left] at ([shift={(2cm,1.9cm)}]current page.south west) {%
+    {\Large\bfseries Aditya Patara}\\[4pt]
+    Enrollment No.\ 25117011\\[1pt]
+    Indian Institute of Technology Roorkee};
+  \node[anchor=south east,fill=white,inner sep=11pt,rounded corners=4pt] (qr) at ([shift={(-1.6cm,1.9cm)}]current page.south east) {\color{black}\qrcode[height=3.1cm]{\siteurl}};
+  \node[anchor=north,font=\sffamily\footnotesize\bfseries] at ([yshift=-5pt]qr.south) {Scan: live website};
 \end{tikzpicture}
-\par\vspace{0.25cm}
-{\sffamily\scriptsize\color{ink!70} The Sun in extreme ultraviolet light, 31 August 2012. Image: NASA/GSFC/SDO.\par}
-\vfill
-\begin{minipage}[b]{0.62\textwidth}\raggedright\sffamily
-  {\Large\bfseries Aditya Patara}\\[3pt]
-  Enrollment No.\ 25117011, 2nd year\\
-  Indian Institute of Technology Roorkee\\[6pt]
-  17 December 2026
-\end{minipage}\hfill
-\begin{minipage}[b]{0.3\textwidth}\raggedleft\sffamily\footnotesize
-  \qrcode[height=2.6cm]{\siteurl}\\[4pt]
-  Live website
-\end{minipage}
 \end{titlepage}
 \setcounter{page}{2}
 
@@ -400,7 +386,7 @@ I built a system that finds unusual solar wind in \nYears years of hourly data, 
 \textbf{Third, the magnetic field decides.} ICMEs with a storm are only a little faster than those without, but their field feeds energy to Earth for \supplyStorm hours instead of \supplyCalm. A published model built on this idea alone follows Dst with a typical error of \modelError\,nT. To know whether the next eruption is dangerous, the direction of its field is the number to watch.
 
 \section*{Acknowledgements}
-Data: NASA/GSFC OMNIWeb, WDC for Geomagnetism Kyoto, I.~Richardson and H.~Cane, M.~Pedersen and co-authors (CC BY 4.0), NASA CCMC and NOAA SWPC. An AI assistant (Claude) helped with the code, the website and the text of this report.
+Data: NASA/GSFC OMNIWeb, WDC for Geomagnetism Kyoto, I.~Richardson and H.~Cane, M.~Pedersen and co-authors (CC BY 4.0), NASA CCMC and NOAA SWPC. Cover: the Sun on 31 August 2012 (NASA/GSFC/SDO); each ray is one of my \nEvents events, clockwise from 1996 to 2026, and its length shows how deep Dst fell. An AI assistant (Claude) helped with the code, the website and the text of this report.
 
 {\small
 \bibliographystyle{unsrtnat}

@@ -14,7 +14,7 @@ Finding unusual solar wind intervals in hourly OMNI data (1996–2026) with stat
 - [x] Case studies
 - [x] Website (HELIOSTORM) with an interactive explorer
 - [x] Live panel on the website: statistical detector and Dst model on NOAA real-time data
-- [ ] Report
+- [x] Report: LaTeX source in `report/`, numbers and figures written by `report/make_report.py`
 
 ## Main results
 
@@ -26,7 +26,7 @@ Finding unusual solar wind intervals in hourly OMNI data (1996–2026) with stat
 | ICME candidate (not in the catalogue) | 12 | 25 % | 12 % | 8.3 % |
 | Unclassified | 725 | 11 % | 9 % | 1.0 % |
 
-The final detector catches 80 % of catalogue ICMEs, 79 % of storms and all 124 intense storms while flagging 10.5 % of hours. The 126 missed ICMEs are weak ones: median lowest Dst -23 nT, and only 1 of them reached -100 nT.
+The final detector catches 80 % of catalogue ICMEs, 79 % of storms and all 124 intense storms while flagging 10.5 % of hours. The 126 missed ICMEs are weak ones: median lowest Dst -22 nT, and only 1 of them reached -100 nT.
 
 **Why do only some ICMEs cause a storm?** Those with a storm (334) are 17 % faster than those without (337), but their field supplies energy to the magnetosphere for 10 hours instead of 1 (median hours with V × southward Bz above 0.49 mV/m). A physics model of Dst (O'Brien & McPherron 2000, published constants, driven by solar wind only) follows the observed Dst with correlation 0.84. It underestimates the largest storms: -259 instead of -406 nT in May 2024.
 
