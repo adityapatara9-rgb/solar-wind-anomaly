@@ -14,7 +14,7 @@ Finding unusual solar wind intervals in hourly OMNI data (1996–2026) with stat
 - [x] Case studies
 - [x] Website (HELIOSTORM) with an interactive explorer
 - [x] Live panel on the website: statistical detector and Dst model on NOAA real-time data
-- [x] Report: LaTeX source in `report/`, numbers and figures written by `report/make_report.py`
+- [x] Report: [`report/HELIOSTORM_report.pdf`](report/HELIOSTORM_report.pdf)
 
 ## Main results
 
