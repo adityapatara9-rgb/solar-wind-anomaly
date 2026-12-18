@@ -36,6 +36,40 @@ The final detector catches 80 % of catalogue ICMEs, 79 % of storms and all 124 i
 
 **Live panel.** The website section "Right now" (and `step10_live.py` in the terminal) runs both detectors and the Dst model, with the same baselines, trees and constants, on the last 24 hours of NOAA real-time data. Nothing is fitted to live data. The warning time is short, about an hour, because the wind is measured 1.5 million km before Earth. It is less accurate than the results above: the data is raw, the arrival time is estimated as distance / speed (OMNI uses a more careful method), the spacecraft disagree with each other, and the model underestimates big storms. Statistics and the Dst model run in the browser. Isolation Forest needs Python, so `.github/workflows/pages.yml` runs it every hour and publishes the result with the site, without a commit; the page shows when it last ran. GitHub can start a scheduled run late or skip it, and switches schedules off after 60 days without activity in the repository. How often the live version is right has not been measured.
 
+## How it works
+
+Solid arrows: the pipeline. Dotted arrows: validation with lists the detectors never see.
+
+```mermaid
+flowchart TD
+    OMNI[("NASA OMNIWeb<br/>hourly 1996–2026")] --> S0["step0 download"]
+    S0 --> S1["step1 clean + EDA<br/>fill values → NaN, gaps ≤ 3 h filled"]
+    S1 --> CLEAN[("clean dataset<br/>263,232 hours")]
+
+    CLEAN --> STAT["Statistical detector<br/>robust z-score, k = 3<br/>+ shock jump rule"]
+    CLEAN --> IF["Isolation Forest<br/>10 features, unsupervised<br/>200 trees × 5 seeds"]
+    STAT -- "same number of hours" --> IF
+
+    STAT --> OR{"either flags<br/>→ anomalous hour"}
+    IF --> OR
+    OR --> IV["hours → intervals<br/>join gaps ≤ 2 h, drop &lt; 3 h"]
+    IV --> CAT[("anomaly catalogue<br/>2,301 intervals")]
+
+    RC[("Richardson–Cane<br/>ICME catalogue")] --> CLS
+    CAT --> CLS["classify<br/>ICME / SIR / HSS / shock<br/>physics rules"]
+    CLS --> DST["link with Dst<br/>storm or not, vs chance"]
+    DST --> MODEL["Dst physics model<br/>O'Brien & McPherron 2000<br/>why storms happen"]
+
+    RC -. validation .-> VAL["recall, chance level,<br/>unseen years"]
+    DONKI[("NASA DONKI<br/>shocks, streams")] -. validation .-> VAL
+    STAT -.-> VAL
+    IF -.-> VAL
+
+    CAT --> APP["Streamlit app<br/>+ website"]
+    NOAA[("NOAA real-time<br/>solar wind")] --> LIVE["step10 live<br/>both detectors + Dst model"]
+    LIVE --> APP
+```
+
 ## Data
 
 NASA OMNIWeb [data form](https://omniweb.gsfc.nasa.gov/form/dx1.html): "Create file", "Hourly averaged", 1996-01-01 to the latest hour available (2026-01-10 at download time).
